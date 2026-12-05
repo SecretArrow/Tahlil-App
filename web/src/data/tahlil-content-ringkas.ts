@@ -55,7 +55,8 @@ const transisiBlockWithNote: ContentBlock = {
 
 /** Sholawat kepada kekasih Allah — 2× (urutan wirid NU Online). */
 const sholawatHabibikaX2: ContentBlock = {
-  arabic: "اَللّٰهُمَّ صَلِّ عَلَى حَبِيْبِكَ سَيِّدِنَا مُحَمَّدٍ وَعَلَى اٰلِهِ وَصَحْبِهِ وَسَلِّمْ",
+  arabic:
+    "اَللّٰهُمَّ صَلِّ عَلَى حَبِيْبِكَ سَيِّدِنَا مُحَمَّدٍ وَعَلَى اٰلِهِ وَصَحْبِهِ وَسَلِّمْ",
   transliteration:
     "Allâhumma shalli 'alâ habîbika sayyidinâ Muhammadin wa 'alâ âlihi wa shahbihi wa sallim (×2)",
   translation:
