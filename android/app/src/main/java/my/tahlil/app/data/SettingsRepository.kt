@@ -70,6 +70,7 @@ class SettingsRepository(private val context: Context) {
 
     // --- Arabic style ----------------------------------------------------
     private val KEY_MODE = stringPreferencesKey("arabic_mode")
+    private val KEY_ARABIC_BOLD = booleanPreferencesKey("arabic_bold")
     private val KEY_FONT_SIZE = floatPreferencesKey("arabic_font_size")
     private val KEY_LINE_HEIGHT = floatPreferencesKey("arabic_line_height")
     private val KEY_BODY_LINE_HEIGHT = floatPreferencesKey("body_line_height")
@@ -141,8 +142,21 @@ class SettingsRepository(private val context: Context) {
             if (clampedBodyLineHeight == OLD_DEFAULT_BODY_LINE_HEIGHT)
                 ArabicStyleSettings.Default.bodyLineHeight
             else clampedBodyLineHeight
+        // MIGRATION (bold): the "Mode Tebal" toggle is new. On the web, Naskhi
+        // text was hard-coded bold (CSS font-weight 700) before this toggle
+        // existed; migrate legacy Naskhi users to bold=true so the app stays
+        // in sync with the web's look. Users of every other mode keep the
+        // regular weight until they enable the toggle themselves.
+        val storedMode = ArabicStyleMode.fromStorageKey(p[KEY_MODE])
+        val legacyNaskhiNoBold = storedMode == ArabicStyleMode.Naskhi && p[KEY_ARABIC_BOLD] == null
+        val storedBold = p[KEY_ARABIC_BOLD]
         ArabicStyleSettings(
-            mode = ArabicStyleMode.fromStorageKey(p[KEY_MODE]),
+            mode = storedMode,
+            bold = when {
+                storedBold != null -> storedBold
+                legacyNaskhiNoBold -> true
+                else -> ArabicStyleSettings.Default.bold
+            },
             fontSize = p[KEY_FONT_SIZE] ?: ArabicStyleSettings.Default.fontSize,
             lineHeight = migratedLineHeight,
             bodyLineHeight = migratedBodyLineHeight,
@@ -204,6 +218,7 @@ class SettingsRepository(private val context: Context) {
     suspend fun updateArabicStyle(settings: ArabicStyleSettings) {
         context.tahlilDataStore.edit { p ->
             p[KEY_MODE] = settings.mode.storageKey
+            p[KEY_ARABIC_BOLD] = settings.bold
             p[KEY_FONT_SIZE] = settings.fontSize
             p[KEY_LINE_HEIGHT] = settings.lineHeight
             p[KEY_BODY_LINE_HEIGHT] = settings.bodyLineHeight

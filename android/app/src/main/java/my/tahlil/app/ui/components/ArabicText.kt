@@ -25,17 +25,21 @@ import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextDirection
 import androidx.compose.ui.text.withStyle
+import androidx.compose.ui.graphics.StrokeJoin
+import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.em
 import androidx.compose.ui.unit.sp
 import my.tahlil.app.data.ArabicAlign
-import my.tahlil.app.data.ArabicStyleMode
 import my.tahlil.app.data.ArabicStyleSettings
 import my.tahlil.app.data.DisplayToggles
+import my.tahlil.app.ui.theme.fontFamily
+import my.tahlil.app.ui.theme.hasBoldFace
 import my.tahlil.app.util.ArabicCommaUtil
 import my.tahlil.app.util.AyahMarkUtil
 import my.tahlil.app.util.ColorizeUtil
@@ -145,12 +149,17 @@ fun ArabicText(
     modifier: Modifier = Modifier,
     suffix: (@Composable () -> Unit)? = null,
 ) {
-    val fontFamily = remember(style.mode) {
-        when (style.mode) {
-            ArabicStyleMode.Standard -> FontFamily.Default
-            ArabicStyleMode.Quran, ArabicStyleMode.Naskhi -> FontFamily.Serif
-        }
-    }
+    // Bundled font family per mode — mirrors the web's "Pilihan Font Arab":
+    // Amiri (Standard), Amiri Quran (Quran), Scheherazade New (Naskhi),
+    // KFGQPC Uthman Taha Naskh (Uthmani — mushaf standar Indonesia),
+    // Noto Naskh Arabic (Noto), Lateef (Lateef). All bundled in res/font/
+    // so rendering no longer depends on the device's system naskh.
+    val fontFamily = remember(style.mode) { style.mode.fontFamily() }
+
+    // "Mode Tebal": families with a bundled bold face simply render with
+    // FontWeight.Bold (real bold). Amiri Quran has no bold face — for that
+    // one family we fake bold with a stroke overlay (see BoldAwareText).
+    val fakeBold = style.bold && !style.mode.hasBoldFace
 
     // Apply Arabic comma transformation if the toggle is on.
     // (No-op for Quran verses — handled internally.)
@@ -196,6 +205,7 @@ fun ArabicText(
     val counter = remember(text, toggles, isDark, style) { ColorizeUtil.Counter() }
     val baseTextStyle = TextStyle(
         fontFamily = fontFamily,
+        fontWeight = if (style.bold) FontWeight.Bold else FontWeight.Normal,
         fontSize = (style.fontSize * 16f).sp,  // rem → sp (1rem ≈ 16sp)
         lineHeight = (style.fontSize * 16f * style.lineHeight).sp,
         letterSpacing = (style.letterSpacing * 16f).sp,  // em → sp
@@ -235,6 +245,7 @@ fun ArabicText(
                 ArabicLineRenderer(
                     line = line,
                     baseStyle = baseTextStyle,
+                    fakeBold = fakeBold,
                 )
             }
             suffix?.invoke()
@@ -256,7 +267,7 @@ private sealed class Line {
 private const val AYAH_MARK_INLINE_ID = "ayah-mark"
 
 @Composable
-private fun ArabicLineRenderer(line: Line, baseStyle: TextStyle) {
+private fun ArabicLineRenderer(line: Line, baseStyle: TextStyle, fakeBold: Boolean) {
     when (line) {
         is Line.Ayah -> {
             // The ayah mark is embedded as INLINE CONTENT at the end of the
@@ -274,12 +285,12 @@ private fun ArabicLineRenderer(line: Line, baseStyle: TextStyle) {
             // user's font-size setting. Width grows for multi-digit marks
             // (e.g. ۝٢٨٦). Vertical: centered on the text line.
             val markWidthEm = 0.675f + 0.25f * (line.digits.length - 1).coerceAtLeast(0)
-            Text(
+            BoldAwareText(
                 text = annotated,
-                style = baseStyle,
+                baseStyle = baseStyle,
+                fakeBold = fakeBold,
                 // fillMaxWidth is REQUIRED for TextAlign.Right/Justify to
                 // take effect — same reason as the Sentence branch.
-                modifier = Modifier.fillMaxWidth(),
                 inlineContent = mapOf(
                     AYAH_MARK_INLINE_ID to InlineTextContent(
                         Placeholder(
@@ -296,17 +307,73 @@ private fun ArabicLineRenderer(line: Line, baseStyle: TextStyle) {
                 ),
             )
         }
-        is Line.Sentence -> Text(
+        is Line.Sentence -> BoldAwareText(
             text = line.text,
-            style = baseStyle,
-            // fillMaxWidth is REQUIRED for TextAlign.Right/Justify to take
-            // effect — a wrap-content Text has nothing to align against.
-            modifier = Modifier.fillMaxWidth(),
+            baseStyle = baseStyle,
+            fakeBold = fakeBold,
         )
-        is Line.Trailing -> Text(
+        is Line.Trailing -> BoldAwareText(
             text = line.text,
+            baseStyle = baseStyle,
+            fakeBold = fakeBold,
+        )
+    }
+}
+
+/**
+ * One rendered line of Arabic text.
+ *
+ * Fake-bold path (families without a bundled bold face — Amiri Quran): the
+ * same AnnotatedString is drawn twice, stacked in a [Box] — first as a
+ * rounded STROKE outline in the text color, then filled on top — which
+ * visually thickens every glyph the way browsers' synthetic bold does.
+ * The stroke pass receives EMPTY inline content so the ayah badge (a
+ * composable, unaffected by drawStyle) is not double-drawn behind the fill
+ * pass. Span colors (tajwid/waqaf) apply identically in both passes.
+ *
+ * Normal path is a single [Text]; fillMaxWidth is REQUIRED for
+ * TextAlign.Right/Justify to take effect — a wrap-content Text has
+ * nothing to align against.
+ */
+@Composable
+private fun BoldAwareText(
+    text: AnnotatedString,
+    baseStyle: TextStyle,
+    fakeBold: Boolean,
+    inlineContent: Map<String, InlineTextContent> = mapOf(),
+) {
+    if (!fakeBold) {
+        Text(
+            text = text,
             style = baseStyle,
             modifier = Modifier.fillMaxWidth(),
+            inlineContent = inlineContent,
+        )
+        return
+    }
+    // Stroke ≈ 6% of the font size thickens each stem by ~3% on a side —
+    // close to the visual weight of a true bold face at reading sizes.
+    val strokePx = with(androidx.compose.ui.platform.LocalDensity.current) {
+        baseStyle.fontSize.toPx() * 0.06f
+    }
+    Box(modifier = Modifier.fillMaxWidth()) {
+        Text(
+            text = text,
+            style = baseStyle.copy(
+                drawStyle = Stroke(width = strokePx, join = StrokeJoin.Round),
+            ),
+            modifier = Modifier.fillMaxWidth(),
+            // Empty inline content on the stroke pass: same placeholder
+            // geometry (identical layout), nothing drawn for the badge.
+            inlineContent = inlineContent.mapValues { (_, c) ->
+                InlineTextContent(c.placeholder) { }
+            },
+        )
+        Text(
+            text = text,
+            style = baseStyle,
+            modifier = Modifier.fillMaxWidth(),
+            inlineContent = inlineContent,
         )
     }
 }

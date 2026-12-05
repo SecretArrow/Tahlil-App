@@ -3,27 +3,48 @@ package my.tahlil.app.data
 import kotlinx.serialization.Serializable
 
 /**
- * Arabic font style mode — matches the three modes available in the web app:
- *  - Standard:  Clean, conventional harakat (Amiri-style).
- *  - Quran:      Utsmani mushaf style (Amiri Quran).
- *  - Naskhi:     Traditional Naskhi (Scheherazade New) — bold and spacious.
+ * Arabic font style mode — matches the six font choices in the web app
+ * ("Pilihan Font Arab"). All fonts are bundled in res/font/ so the app
+ * renders identically on every device (no reliance on system fonts):
+ *  - Standard:  Amiri — clean naskh of classical kitab printing.
+ *  - Quran:     Amiri Quran — Utsmani mushaf style.
+ *  - Naskhi:    Scheherazade New — traditional school naskh (bold suggested).
+ *  - Uthmani:   KFGQPC Uthman Taha Naskh — the official font of the King
+ *               Fahd Complex mushaf used across Indonesia ("mushaf standar").
+ *  - Noto:      Noto Naskh Arabic — modern clean naskh for digital use.
+ *  - Lateef:    Lateef (SIL) — light naskh of Arabic school textbooks.
  */
 @Serializable
 enum class ArabicStyleMode(val storageKey: String, val label: String, val description: String) {
     Standard(
         storageKey = "standard",
-        label = "Arab Standar",
-        description = "Tampilan sederhana, bersih, dan harakat konvensional. Readability tinggi untuk teks sehari-hari."
+        label = "Arab Standar (Amiri)",
+        description = "Font Amiri — naskh klasik kitab: tampilan sederhana, bersih, dan harakat konvensional. Readability tinggi untuk teks sehari-hari."
     ),
     Quran(
         storageKey = "quran",
         label = "Gaya Mushaf Al-Qur'an (Utsmani)",
-        description = "Karakter Naskhi khas mushaf, bentuk sambungan huruf, ligatur, harakat, dan tanda baca Al-Qur'an yang lebih autentik."
+        description = "Font Amiri Quran — karakter Naskhi khas mushaf, bentuk sambungan huruf, ligatur, harakat, dan tanda baca Al-Qur'an yang lebih autentik."
     ),
     Naskhi(
         storageKey = "naskhi",
         label = "Naskh Tradisional",
-        description = "Font Naskh tradisional (Scheherazade New), dengan struktur huruf horizontal lurus tanpa ligatur Utsmani, harakat lengkap, dan spasi antarbaris renggang."
+        description = "Font Scheherazade New (SIL) — struktur huruf horizontal lurus tanpa ligatur Utsmani, harakat lengkap, dan spasi antarbaris renggang."
+    ),
+    Uthmani(
+        storageKey = "uthmani",
+        label = "Mushaf Standar (Utsman Taha)",
+        description = "Font KFGQPC Utsman Taha Naskh — resmi Kompleks Cetakan Al-Qur'an Raja Fahd (Madinah), dipakai mushaf standar Indonesia & dunia. Paling akrab di mata jamaah majelis tahlil."
+    ),
+    Noto(
+        storageKey = "noto",
+        label = "Naskh Modern (Noto)",
+        description = "Font Noto Naskh Arabic — naskh modern bersih dan tegas, standar aplikasi resmi dan bahan ajar digital bahasa Arab. Sangat terbaca di layar HP."
+    ),
+    Lateef(
+        storageKey = "lateef",
+        label = "Naskh Sederhana (Lateef)",
+        description = "Font Lateef (SIL) — naskh ringan khas buku pelajaran bahasa Arab di sekolah/madrasah; huruf sederhana untuk latihan membaca harakat."
     );
 
     companion object {
@@ -51,6 +72,11 @@ enum class ArabicAlign(val storageKey: String, val label: String) {
  * Full Arabic typography settings — font family/mode plus numerical layout
  * knobs that the user controls with sliders on the Settings screen.
  *
+ * `bold` is the "Mode Tebal" toggle: renders the Arabic text with the
+ * family's bold face (all bundled families except Amiri Quran have one;
+ * Amiri Quran bold is emulated with a stroke overlay in ArabicText so the
+ * toggle works for EVERY font). It can be enabled/disabled at any time.
+ *
  * Besides the Arabic-text knobs, this also carries [bodyLineHeight]: the
  * EXTRA gap (in em) BETWEEN Arabic kalimat/sentences (ayah lines &
  * comma-split clause lines). It is NOT applied to the Latin transliteration
@@ -60,6 +86,7 @@ enum class ArabicAlign(val storageKey: String, val label: String) {
 @Serializable
 data class ArabicStyleSettings(
     val mode: ArabicStyleMode = ArabicStyleMode.Quran,
+    val bold: Boolean = false,
     val fontSize: Float = 1.75f,        // rem (mapped to sp via scale)
     // Tight within-ayah line height — wrapped lines inside a single
     // ayah/clause must read as one continuous sentence, not as separate
@@ -88,6 +115,7 @@ data class ArabicStyleSettings(
         /** Suggested defaults when the user switches to Naskhi mode. */
         val NaskhiSuggested = ArabicStyleSettings(
             mode = ArabicStyleMode.Naskhi,
+            bold = true,
             fontSize = 2.0f,
             lineHeight = 1.8f,
             wordSpacing = 0.18f,

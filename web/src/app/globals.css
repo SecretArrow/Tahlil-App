@@ -163,8 +163,8 @@
 }
 
 /* Arabic text styling — base typography is applied inline by <ArabicText/>
-   so user-controlled font/size/line-height/word-spacing/alignment always wins.
-   These classes only carry font-family fallback + direction. */
+   so user-controlled font/size/weight/line-height/word-spacing/alignment always
+   wins. These classes only carry font-family fallback + direction. */
 .font-arabic {
   font-family: var(--font-arabic), "Amiri", "Scheherazade New", serif;
   direction: rtl;
@@ -191,12 +191,14 @@
    kasrah, dammah, shadda, sukun, tanwin, madda, dagger alef, etc.) attach
    correctly to every letter — even in isolated form. kern re-enabled for
    better spacing & mark positioning. rvrn (required variation alternates)
-   re-enabled because it's needed for proper glyph selection. */
+   re-enabled because it's needed for proper glyph selection.
+   NOTE: font-weight is NO LONGER hard-coded here — the "Mode Tebal"
+   toggle (ArabicStyleSettings.bold) controls it inline so users can
+   enable/disable bold for every font family. */
 .font-arabic-naskhi {
   font-family: var(--font-arabic-naskh), "Scheherazade New", "Amiri", serif;
   direction: rtl;
   unicode-bidi: isolate;
-  font-weight: 700;
   /* Disable ligatures & contextual alternates (joining) so each letter
      stands alone. Keep all mark-positioning features ON for harakat. */
   font-feature-settings:
@@ -224,6 +226,45 @@
   font-variant-ligatures: no-common-ligatures no-discretionary-ligatures;
   /* Slight letter spacing for clarity (does not affect RTL flow) */
   letter-spacing: 0.01em;
+}
+
+/* Mushaf Standar — KFGQPC Uthman Taha Naskh (Kompleks Raja Fahd, Madinah):
+   gaya huruf mushaf standar Indonesia & dunia. Bundled locally (regular+
+   bold) via next/font/local — var --font-arabic-uthmani. */
+.font-arabic-uthmani {
+  font-family: var(--font-arabic-uthmani), "KFGQPC Uthman Taha Naskh", "Amiri Quran", serif;
+  direction: rtl;
+  unicode-bidi: isolate;
+  font-feature-settings:
+    "liga" 1,
+    "calt" 1,
+    "kern" 1;
+  -webkit-font-feature-settings:
+    "liga" 1,
+    "calt" 1,
+    "kern" 1;
+}
+/* Naskh Modern — Noto Naskh Arabic: bersih, tegas, standar aplikasi &
+   bahan ajar digital bahasa Arab. */
+.font-arabic-noto {
+  font-family: var(--font-arabic-noto), "Noto Naskh Arabic", "Lateef", serif;
+  direction: rtl;
+  unicode-bidi: isolate;
+  font-feature-settings:
+    "liga" 1,
+    "calt" 1,
+    "kern" 1;
+  -webkit-font-feature-settings:
+    "liga" 1,
+    "calt" 1,
+    "kern" 1;
+}
+/* Naskh Sederhana — Lateef (SIL): naskh ringan khas buku pelajaran bahasa
+   Arab di sekolah/madrasah. */
+.font-arabic-lateef {
+  font-family: var(--font-arabic-lateef), "Lateef", "Scheherazade New", serif;
+  direction: rtl;
+  unicode-bidi: isolate;
 }
 
 /* ── Ayah Mark (۝ + number) ──────────────────────────────────────────

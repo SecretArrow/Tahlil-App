@@ -1,5 +1,13 @@
 import type { Metadata, Viewport } from "next";
-import { Amiri, Amiri_Quran, Plus_Jakarta_Sans, Scheherazade_New } from "next/font/google";
+import localFont from "next/font/local";
+import {
+  Amiri,
+  Amiri_Quran,
+  Lateef,
+  Noto_Naskh_Arabic,
+  Plus_Jakarta_Sans,
+  Scheherazade_New,
+} from "next/font/google";
 import "./globals.css";
 import { Toaster } from "@/components/ui/toaster";
 import { ThemeProvider } from "@/components/theme-provider";
@@ -31,6 +39,34 @@ const amiriQuran = Amiri_Quran({
 
 const scheherazade = Scheherazade_New({
   variable: "--font-arabic-naskh",
+  subsets: ["arabic"],
+  weight: ["400", "700"],
+  display: "swap",
+});
+
+// KFGQPC Uthman Taha Naskh — font resmi Kompleks Cetakan Al-Qur'an Raja
+// Fahd (Madinah), gaya huruf mushaf standar Indonesia & dunia. Self-hosted
+// (tidak ada di Google Fonts). Regular + Bold (UthmanTN1 / UthmanTN1B Ver10).
+const uthmanTaha = localFont({
+  src: [
+    { path: "./fonts/uthman_taha_naskh_regular.woff2", weight: "400", style: "normal" },
+    { path: "./fonts/uthman_taha_naskh_bold.woff2", weight: "700", style: "normal" },
+  ],
+  variable: "--font-arabic-uthmani",
+  display: "swap",
+});
+
+// Noto Naskh Arabic — naskh modern standar aplikasi & bahan ajar digital.
+const notoNaskh = Noto_Naskh_Arabic({
+  variable: "--font-arabic-noto",
+  subsets: ["arabic"],
+  weight: ["400", "700"],
+  display: "swap",
+});
+
+// Lateef (SIL) — naskh ringan khas buku pelajaran bahasa Arab di sekolah.
+const lateef = Lateef({
+  variable: "--font-arabic-lateef",
   subsets: ["arabic"],
   weight: ["400", "700"],
   display: "swap",
@@ -101,8 +137,27 @@ function parseArabicStyle(raw: string | null): ArabicStyleSettings {
     // server-rendered first paint would show the old inverted spacing.
     if (p.lineHeight === 2.1) p.lineHeight = defaultArabicSettings.lineHeight;
     if (p.bodyLineHeight === 0.3) p.bodyLineHeight = defaultArabicSettings.bodyLineHeight;
+    // Valid mode keys — mirrors parseStored in arabic-style-provider.tsx
+    // so the new font modes (uthmani/noto/lateef) SSR-render correctly.
+    const isValidMode =
+      p.mode === "standard" ||
+      p.mode === "quran" ||
+      p.mode === "naskhi" ||
+      p.mode === "uthmani" ||
+      p.mode === "noto" ||
+      p.mode === "lateef";
+    // MIGRATION (bold): legacy cookies without a `bold` field — Naskhi
+    // users previously got hard-coded bold from the CSS class, so keep
+    // them bold; everyone else defaults to regular.
+    const legacyNaskhiNoBold = p.mode === "naskhi" && p.bold === undefined;
     return {
-      mode: p.mode === "standard" || p.mode === "quran" || p.mode === "naskhi" ? p.mode : "quran",
+      mode: isValidMode && p.mode ? p.mode : "quran",
+      bold:
+        typeof p.bold === "boolean"
+          ? p.bold
+          : legacyNaskhiNoBold
+            ? true
+            : defaultArabicSettings.bold,
       fontSize:
         typeof p.fontSize === "number" && p.fontSize >= 1.2 && p.fontSize <= 3.5
           ? p.fontSize
@@ -204,7 +259,7 @@ export default async function RootLayout({
   return (
     <html lang="id" suppressHydrationWarning>
       <body
-        className={`${amiri.variable} ${amiriQuran.variable} ${scheherazade.variable} ${jakarta.variable} font-sans antialiased bg-background text-foreground`}
+        className={`${amiri.variable} ${amiriQuran.variable} ${scheherazade.variable} ${uthmanTaha.variable} ${notoNaskh.variable} ${lateef.variable} ${jakarta.variable} font-sans antialiased bg-background text-foreground`}
       >
         <ThemeProvider
           attribute="class"

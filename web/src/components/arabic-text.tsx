@@ -4,7 +4,11 @@ import * as React from "react";
 import { useTheme } from "next-themes";
 import { useArabicStyle } from "@/components/arabic-style-provider";
 import { useDisplaySettings } from "@/components/display-settings-provider";
-import { arabicStyleModes, type ArabicStyleSettings } from "@/data/arabic-style";
+import {
+  arabicStyleModes,
+  type ArabicStyleMode,
+  type ArabicStyleSettings,
+} from "@/data/arabic-style";
 import { analyzeTajwid } from "@/lib/tajwid";
 import { analyzeWaqaf } from "@/lib/waqaf";
 import { analyzeHamzaWashal } from "@/lib/hamza-washal";
@@ -593,12 +597,14 @@ function splitBySentence(
 
 type Props = {
   text: string;
-  forceMode?: "standard" | "quran" | "naskhi";
+  forceMode?: ArabicStyleMode;
   forceSettings?: {
     fontSize: number;
     lineHeight: number;
     wordSpacing: number;
     letterSpacing?: number;
+    /** Optional bold override for previews/compare views. */
+    bold?: boolean;
     align: ArabicStyleSettings["align"];
   };
   className?: string;
@@ -665,6 +671,11 @@ export function ArabicText({
 
   const style: React.CSSProperties = {
     fontFamily: cfg.fontFamily,
+    // "Mode Tebal" — 700 uses the bundled bold face where available
+    // (Amiri, Scheherazade New, Uthman Taha, Noto Naskh, Lateef); for
+    // Amiri Quran (no bold face) the browser draws synthetic bold.
+    // Disabling returns to the regular 400 weight.
+    fontWeight: s.bold ? 700 : 400,
     fontSize: `${s.fontSize}rem`,
     lineHeight: s.lineHeight,
     wordSpacing: `${s.wordSpacing}em`,

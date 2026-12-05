@@ -37,14 +37,19 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextDirection
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import my.tahlil.app.data.ArabicAlign
 import my.tahlil.app.data.ArabicStyleMode
 import my.tahlil.app.data.ArabicStyleSettings
 import my.tahlil.app.data.AutoScrollMode
 import my.tahlil.app.data.DisplayToggles
 import my.tahlil.app.data.ThemeMode
+import my.tahlil.app.ui.theme.fontFamily
 import my.tahlil.app.ui.components.ArabicText
 import my.tahlil.app.ui.components.SliderRow
 import my.tahlil.app.ui.components.ToggleRow
@@ -62,7 +67,8 @@ import my.tahlil.app.util.WaqafUtil
  *  1. Tampilan (display toggles: show/hide arabic/translit/translation,
  *     plus the comma and colorize toggles)
  *  2. Tema (light/dark/system)
- *  3. Mode Font Arab (Standard / Quran / Naskhi)
+ *  3. Pilihan Font Arab (6 font ter-bundle: mushaf standar, kitab, &
+ *     sekolah) + Mode Tebal on/off
  *  4. Tipografi Arab (sliders for size, line height, word spacing, letter
  *     spacing, alignment)
  *  5. Teks Latin & Terjemahan (line spacing for the transliteration +
@@ -114,7 +120,7 @@ fun SettingsScreen(
             item(key = "title_tema", contentType = { "title" }) { SectionTitle("Tema") }
             themeSection(themeMode, onThemeModeChange)
 
-            item(key = "title_fontmode", contentType = { "title" }) { SectionTitle("Mode Font Arab") }
+            item(key = "title_fontmode", contentType = { "title" }) { SectionTitle("Pilihan Font Arab") }
             fontModeSection(style, onStyleChange)
 
             item(key = "title_tipografi", contentType = { "title" }) { SectionTitle("Tipografi Arab") }
@@ -533,6 +539,14 @@ private fun LazyListScope.fontModeSection(
     item(key = "fontmode", contentType = { "settings_card" }) {
         SettingsCard {
             Column(modifier = Modifier.padding(vertical = 8.dp)) {
+                Text(
+                    text = "Font terbaik & yang biasa dipakai mushaf standar Indonesia " +
+                        "serta sekolah/madrasah bahasa Arab. Semua font dibundel " +
+                        "dalam aplikasi — tampilan sama di semua HP.",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.padding(horizontal = 4.dp, vertical = 4.dp),
+                )
                 ArabicStyleMode.values().forEach { mode ->
                     FontModeRow(
                         mode = mode,
@@ -549,10 +563,26 @@ private fun LazyListScope.fontModeSection(
                         },
                     )
                 }
+                Spacer(Modifier.height(6.dp))
+                ToggleRow(
+                    title = "Mode Tebal (Teks Arab)",
+                    subtitle = "Tebalkan huruf Arab agar mudah dibaca dari kejauhan " +
+                        "saat majelis. Berlaku untuk semua pilihan font; bisa dimatikan " +
+                        "kapan saja.",
+                    checked = style.bold,
+                    onCheckedChange = { onChange(style.copy(bold = it)) },
+                )
             }
         }
     }
 }
+
+/**
+ * Arabic preview line shown on every FontModeRow — the same sample the
+ * web's font cards use, rendered in that mode's actual bundled font so the
+ * user picks the font with their eyes, not from a name.
+ */
+private const val MODE_PREVIEW_TEXT = "الْحَمْدُ لِلَّهِ رَبِّ الْعٰلَمِيْنَ"
 
 @Composable
 private fun FontModeRow(
@@ -574,7 +604,21 @@ private fun FontModeRow(
             ),
         )
     }
-    Spacer(Modifier.height(4.dp))
+    Spacer(Modifier.height(2.dp))
+    Text(
+        text = MODE_PREVIEW_TEXT,
+        style = TextStyle(
+            fontFamily = mode.fontFamily(),
+            fontSize = 22.sp,
+            lineHeight = 34.sp,
+            textDirection = TextDirection.Rtl,
+            textAlign = TextAlign.Right,
+        ),
+        color = MaterialTheme.colorScheme.onSurface,
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(start = 4.dp, top = 0.dp, bottom = 2.dp),
+    )
     Text(
         text = mode.description,
         style = MaterialTheme.typography.bodySmall,

@@ -14,10 +14,11 @@ import {
   Palette,
   Highlighter,
   Pause,
+  Bold,
 } from "lucide-react";
 import { useArabicStyle } from "@/components/arabic-style-provider";
 import { useDisplaySettings } from "@/components/display-settings-provider";
-import { arabicStyleModes } from "@/data/arabic-style";
+import { arabicStyleModes, type ArabicStyleMode } from "@/data/arabic-style";
 import { ArabicText } from "@/components/arabic-text";
 import { TajwidLegend } from "@/components/tajwid-legend";
 import { WaqafLegend } from "@/components/waqaf-legend";
@@ -33,6 +34,17 @@ const SAMPLE_TEXT = "بِسْمِ اللَّهِ الرَّحْمٰنِ الرَ
 // Sample with "wa + al + syamsiyyah" pattern to showcase comma & colorize features
 const SAMPLE_TEXT_LIST =
   "وَالْشُّهَدَاءِ وَالْصَّالِحِيْنَ وَالْصَّحَابَةِ وَالْتَّابِعِيْنَ وَالْمُؤْمِنِيْنَ";
+
+// Display order of the font picker cards — recommended fonts first:
+// mushaf-style (quran/uthmani), then school/book naskhs.
+const MODE_ORDER: readonly ArabicStyleMode[] = [
+  "quran",
+  "uthmani",
+  "standard",
+  "naskhi",
+  "noto",
+  "lateef",
+];
 
 function Slider({
   label,
@@ -78,7 +90,7 @@ function ModeCard({
   active,
   onSelect,
 }: {
-  mode: "standard" | "quran" | "naskhi";
+  mode: ArabicStyleMode;
   active: boolean;
   onSelect: () => void;
 }) {
@@ -86,7 +98,7 @@ function ModeCard({
   // For Naskhi mode, use the suggested spacing in the preview so user can see the benefit
   const previewSettings =
     mode === "naskhi"
-      ? { fontSize: 1.4, lineHeight: 2.2, wordSpacing: 0.18, align: "right" as const }
+      ? { fontSize: 1.4, lineHeight: 2.2, wordSpacing: 0.18, bold: true, align: "right" as const }
       : { fontSize: 1.4, lineHeight: 1.9, wordSpacing: 0.05, align: "right" as const };
   return (
     <button
@@ -125,6 +137,7 @@ export function ArabicStylePanel({ open, onClose }: { open: boolean; onClose: ()
   const {
     settings,
     setMode,
+    setBold,
     setFontSize,
     setLineHeight,
     setBodyLineHeight,
@@ -149,7 +162,7 @@ export function ArabicStylePanel({ open, onClose }: { open: boolean; onClose: ()
               <div>
                 <DialogTitle className="text-base font-bold">Pengaturan Tampilan Teks</DialogTitle>
                 <p className="text-xs text-muted-foreground">
-                  Pilih gaya, ukuran, dan jarak antar baris. Pratinjau langsung.
+                  Pilih font, gaya, ukuran, dan jarak antar baris. Pratinjau langsung.
                 </p>
               </div>
             </div>
@@ -169,7 +182,7 @@ export function ArabicStylePanel({ open, onClose }: { open: boolean; onClose: ()
           <section>
             <div className="mb-3 flex items-center justify-between">
               <h3 className="text-sm font-semibold uppercase tracking-wide text-muted-foreground">
-                Mode Penulisan
+                Pilihan Font Arab
               </h3>
               <button
                 type="button"
@@ -187,21 +200,14 @@ export function ArabicStylePanel({ open, onClose }: { open: boolean; onClose: ()
             </div>
 
             <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-              <ModeCard
-                mode="quran"
-                active={settings.mode === "quran"}
-                onSelect={() => setMode("quran")}
-              />
-              <ModeCard
-                mode="standard"
-                active={settings.mode === "standard"}
-                onSelect={() => setMode("standard")}
-              />
-              <ModeCard
-                mode="naskhi"
-                active={settings.mode === "naskhi"}
-                onSelect={() => setMode("naskhi")}
-              />
+              {MODE_ORDER.map((m) => (
+                <ModeCard
+                  key={m}
+                  mode={m}
+                  active={settings.mode === m}
+                  onSelect={() => setMode(m)}
+                />
+              ))}
             </div>
 
             {/* Side-by-side comparison */}
@@ -220,7 +226,7 @@ export function ArabicStylePanel({ open, onClose }: { open: boolean; onClose: ()
                       Perbandingan berdampingan
                     </div>
                     <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-                      {(["quran", "standard", "naskhi"] as const).map((m) => (
+                      {MODE_ORDER.map((m) => (
                         <div
                           key={m}
                           className={`rounded-xl border p-3 ${
@@ -245,12 +251,14 @@ export function ArabicStylePanel({ open, onClose }: { open: boolean; onClose: ()
                                     fontSize: 1.6,
                                     lineHeight: 1.8,
                                     wordSpacing: 0.18,
+                                    bold: true,
                                     align: "right" as const,
                                   }
                                 : {
                                     fontSize: settings.fontSize,
                                     lineHeight: settings.lineHeight,
                                     wordSpacing: settings.wordSpacing,
+                                    bold: settings.bold,
                                     align: settings.align,
                                   }
                             }
@@ -260,8 +268,8 @@ export function ArabicStylePanel({ open, onClose }: { open: boolean; onClose: ()
                       ))}
                     </div>
                     <p className="mt-3 text-[11px] leading-relaxed text-muted-foreground">
-                      Teks identik di ketiga kolom — hanya tipografi yang berbeda. Tidak ada huruf,
-                      harakat, atau urutan yang diubah.
+                      Teks identik di semua kolom — hanya font dan tipografi yang berbeda. Tidak ada
+                      huruf, harakat, atau urutan yang diubah.
                     </p>
                   </div>
                 </motion.div>
@@ -515,6 +523,49 @@ export function ArabicStylePanel({ open, onClose }: { open: boolean; onClose: ()
             <h3 className="text-sm font-semibold uppercase tracking-wide text-muted-foreground">
               Tipografi
             </h3>
+
+            {/* Toggle: Mode Tebal — font-weight 700 untuk teks Arab */}
+            <button
+              type="button"
+              onClick={() => setBold(!settings.bold)}
+              aria-pressed={settings.bold}
+              className={`flex w-full items-center gap-3 rounded-2xl border p-3 text-left transition-all ${
+                settings.bold
+                  ? "border-primary/40 bg-primary/5"
+                  : "border-border bg-card/60 hover:bg-accent"
+              }`}
+            >
+              <span
+                className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl transition-colors ${
+                  settings.bold
+                    ? "bg-primary text-primary-foreground"
+                    : "bg-muted text-muted-foreground"
+                }`}
+              >
+                <Bold className="h-5 w-5" strokeWidth={2.5} />
+              </span>
+              <div className="min-w-0 flex-1">
+                <div className="flex items-center gap-2">
+                  <span className="text-sm font-semibold text-foreground">
+                    Mode Tebal (Teks Arab)
+                  </span>
+                  <span
+                    className={`rounded-full px-1.5 py-0.5 text-[10px] font-medium uppercase tracking-wide ${
+                      settings.bold
+                        ? "bg-primary/15 text-primary"
+                        : "bg-muted text-muted-foreground"
+                    }`}
+                  >
+                    {settings.bold ? "ON" : "OFF"}
+                  </span>
+                </div>
+                <p className="mt-0.5 text-xs leading-relaxed text-muted-foreground">
+                  Tebalkan huruf Arab untuk keterbacaan maksimal — nyaman dibaca dari kejauhan saat
+                  majelis. Berlaku untuk semua pilihan font; bisa dimatikan kapan saja.
+                </p>
+              </div>
+            </button>
+
             <div className="grid gap-4 sm:grid-cols-2">
               <Slider
                 label="Ukuran Huruf"
@@ -605,6 +656,8 @@ export function ArabicStylePanel({ open, onClose }: { open: boolean; onClose: ()
                       : "rata tengah"}
                 {" · "}
                 Jarak Kalimat {settings.bodyLineHeight.toFixed(2)}em{" · "}
+                Tebal: {settings.bold ? "ON" : "OFF"}
+                {" · "}
                 Koma: {toggles.punctuateArabic ? "ON" : "OFF"}
                 {" · "}
                 Warna: {toggles.colorizeArabic ? "ON" : "OFF"}

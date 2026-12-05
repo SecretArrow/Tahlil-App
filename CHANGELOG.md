@@ -4,7 +4,47 @@ Semua pembaharuan dan perbaikan dari awal pengembangan hingga saat ini.
 
 ---
 
-## [Versi Terbaru] — 2026-11-05
+## [Versi Terbaru] — 2026-12-05
+
+### Pilihan Font Arab (6 Font Standar) + Mode Tebal — Web & Android
+
+**Permintaan:** pilihan font terbaik & yang biasa dipakai mushaf Indonesia maupun
+sekolah bahasa Arab, khusus teks Arab, plus mode tebal yang bisa diaktifkan/dimatikan.
+
+#### 6 Pilihan Font (di Pengaturan → Pilihan Font Arab, berdampingan web & Android)
+1. **Mushaf Standar (Utsman Taha)** — `KFGQPC Uthman Taha Naskh`, font resmi
+   Kompleks Cetakan Al-Qur'an Raja Fahd (Madinah) yang dipakai mushaf standar
+   Indonesia & dunia — paling akrab di mata jamaah. BARU; dibundel sendiri
+   (regular + **bold** asli UthmanTN1B).
+2. **Gaya Mushaf Al-Qur'an (Utsmani)** — Amiri Quran (tetap default).
+3. **Arab Standar (Amiri)** — naskh klasik kitab.
+4. **Naskh Tradisional (Scheherazade New)** — naskh sekolah/madrasah.
+5. **Naskh Modern (Noto Naskh Arabic)** — standar aplikasi & bahan ajar digital.
+6. **Naskh Sederhana (Lateef)** — buku pelajaran bahasa Arab.
+
+- **Semua font kini dibundel di kedua platform** — web via `next/font`
+  (Uthman Taha self-hosted woff2; Noto/Lateef Google Fonts), Android via
+  `res/font/` (10 file, ±2,8 MB): tampilan identik di semua HP, tidak lagi
+  bergantung font sistem perangkat (sebelumnya mode Arab Standar di Android
+  memakai font default sistem).
+- **Mode Tebal (enable/disable)** — toggle "Mode Tebal (Teks Arab)" di
+  Pengaturan. Berlaku untuk semua font: 5 keluarga memakai file bold asli
+  (Amiri, Scheherazade, Utsman Taha, Noto Naskh, Lateef); Amiri Quran (tanpa
+  file bold) memakai tebal sintetis browser di web dan **emulasi stroke**
+  (layer outline + fill) di Android. Persisten: cookie web + DataStore Android.
+- **Migrasi Naskhi**: sebelumnya bold dikodekan langsung di CSS
+  (`.font-arabic-naskhi { font-weight: 700 }`) — pengguna Naskhi lama
+  otomatis dibawa ke bold=ON agar tampilan tidak berubah; pemakaian baru
+  mode Naskh juga disarankan bold=ON. Hardcode CSS dihapus.
+- Panel web: 6 kartu font dengan pratinjau Arab per font, tampilan
+  perbandingan berdampingan untuk keenam font, toggle Mode Tebal di seksi
+  Tipografi, status Tebal di pratinjau langsung.
+- Layar Pengaturan Android: setiap baris font kini menampilkan **pratinjau
+  Arab dengan font aslinya**, plus toggle Mode Tebal; deskripsi font diperbarui.
+
+---
+
+## [Versi Sebelumnya 1] — 2026-11-05
 
 ### Audit & Fix Harakat Mode Naskhi Tebal
 
@@ -41,7 +81,7 @@ Semua pembaharuan dan perbaikan dari awal pengembangan hingga saat ini.
 
 ---
 
-## [Versi Sebelumnya] — 2026-11-05
+## [Versi Sebelumnya 2] — 2026-11-05
 
 ### Toggle "Warnai Kata Arab" (colorizeArabic)
 

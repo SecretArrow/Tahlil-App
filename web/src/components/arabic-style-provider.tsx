@@ -12,6 +12,7 @@ import { COOKIE_KEYS, getCookie, setCookie } from "@/lib/cookies/client";
 type Ctx = {
   settings: ArabicStyleSettings;
   setMode: (mode: ArabicStyleMode) => void;
+  setBold: (v: boolean) => void;
   setFontSize: (v: number) => void;
   setLineHeight: (v: number) => void;
   setBodyLineHeight: (v: number) => void;
@@ -40,11 +41,29 @@ function parseStored(raw: string | null): ArabicStyleSettings {
       typeof parsed.bodyLineHeight === "number" && parsed.bodyLineHeight === 0.3;
     if (isOldLineHeightDefault) parsed.lineHeight = defaultArabicSettings.lineHeight;
     if (isOldBodyLineHeightDefault) parsed.bodyLineHeight = defaultArabicSettings.bodyLineHeight;
+    // Valid mode keys — kept in one place so the new font modes
+    // (uthmani/noto/lateef) are accepted by both parser copies.
+    const isValidMode =
+      parsed.mode === "standard" ||
+      parsed.mode === "quran" ||
+      parsed.mode === "naskhi" ||
+      parsed.mode === "uthmani" ||
+      parsed.mode === "noto" ||
+      parsed.mode === "lateef";
+    // MIGRATION (bold): before the "Mode Tebal" toggle existed, the CSS
+    // class .font-arabic-naskhi hard-coded font-weight: 700, so Naskhi
+    // users saw bold text. Cookies written by that version have no `bold`
+    // field — default those Naskhi users to bold so their look is
+    // preserved after the hardcode is removed.
+    const legacyNaskhiNoBold = parsed.mode === "naskhi" && parsed.bold === undefined;
     return {
-      mode:
-        parsed.mode === "standard" || parsed.mode === "quran" || parsed.mode === "naskhi"
-          ? parsed.mode
-          : "quran",
+      mode: isValidMode && parsed.mode ? parsed.mode : "quran",
+      bold:
+        typeof parsed.bold === "boolean"
+          ? parsed.bold
+          : legacyNaskhiNoBold
+            ? true
+            : defaultArabicSettings.bold,
       fontSize:
         typeof parsed.fontSize === "number" && parsed.fontSize >= 1.2 && parsed.fontSize <= 3.5
           ? parsed.fontSize
@@ -164,6 +183,7 @@ export function ArabicStyleProvider({
           update({ mode });
         }
       },
+      setBold: (bold) => update({ bold }),
       setFontSize: (fontSize) => update({ fontSize }),
       setLineHeight: (lineHeight) => update({ lineHeight }),
       setBodyLineHeight: (bodyLineHeight) => update({ bodyLineHeight }),

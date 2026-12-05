@@ -4,7 +4,32 @@ Semua pembaharuan dan perbaikan dari awal pengembangan hingga saat ini.
 
 ---
 
-## [Versi Terbaru] — 2026-11-11
+## [Versi Terbaru] — 2026-12-05
+
+### Pilihan Font Arab (6 Font) + Mode Tebal — Web & Android
+
+- **Pengaturan → Pilihan Font Arab** kini menawarkan 6 font terbaik & standar
+  Indonesia: **Mushaf Standar (Utsman Taha)** — font resmi Kompleks Raja Fahd
+  yang dipakai mushaf standar Indonesia (BARU, self-hosted woff2, regular +
+  bold), Gaya Mushaf Utsmani (Amiri Quran), Arab Standar (Amiri), Naskh
+  Tradisional (Scheherazade New), **Naskh Modern (Noto Naskh Arabic)** &
+  **Naskh Sederhana (Lateef)** (duanya BARU via Google Fonts) — semuanya
+  naskh yang biasa dipakai di mushaf, kitab, dan sekolah/madrasah bahasa Arab.
+- **Mode Tebal (enable/disable)** — toggle baru di seksi Tipografi:
+  font-weight 700 untuk teks Arab, berlaku untuk semua pilihan font, bisa
+  dimatikan kapan saja. Tersimpan di cookie `tahlil-arabic-style-v1` (field
+  `bold`, SSR anti-flash).
+- **Migrasi Naskhi**: pengguna Naskh lama otomatis `bold=true` (menggantikan
+  hardcode `font-weight:700` di CSS `.font-arabic-naskhi`, yang dihapus) —
+  tampilan mereka tidak berubah.
+- Kartu font + tampilan perbandingan berdampingan menampilkan keenam font;
+  status Tebal ditambahkan di baris pratinjau langsung.
+- **Android paralel**: 6 font yang sama dibundel di `res/font/` (tampilan
+  identik di semua HP — tidak lagi bergantung font sistem), toggle Mode Tebal
+  di layar Pengaturan, emulasi tebal stroke untuk Amiri Quran, migrasi Naskhi
+  yang sama di DataStore.
+
+## [1.3.0] — 2026-11-11
 
 ### Android Menyusul Web: Paritas Konten Penuh + Fitur Tajwid (v1.3.0)
 

@@ -1,7 +1,15 @@
-export type ArabicStyleMode = "standard" | "quran" | "naskhi";
+export type ArabicStyleMode = "standard" | "quran" | "naskhi" | "uthmani" | "noto" | "lateef";
 
 export type ArabicStyleSettings = {
   mode: ArabicStyleMode;
+  /**
+   * "Mode Tebal" — render the Arabic text bold (font-weight 700).
+   * Fonts with a bundled bold face (Amiri, Scheherazade New, Uthman Taha,
+   * Noto Naskh, Lateef) use the real bold file; Amiri Quran has no bold
+   * face so browsers draw synthetic bold. Toggle lives in Pengaturan →
+   * Tipografi and can be disabled again at any time.
+   */
+  bold: boolean;
   fontSize: number; // rem
   lineHeight: number; // unitless — Arabic text line-height (within a single ayah/clause line)
   /**
@@ -30,6 +38,7 @@ export type ArabicStyleSettings = {
 
 export const defaultArabicSettings: ArabicStyleSettings = {
   mode: "quran",
+  bold: false,
   fontSize: 1.75,
   // Tight within-ayah line height — when an ayah wraps across multiple
   // lines, those wrapped lines must read as ONE continuous sentence,
@@ -84,6 +93,31 @@ export const arabicStyleModes: Record<
       wordSpacing: 0.18,
       letterSpacing: 0.03,
       align: "right",
+      // Naskh tradisional dipakai untuk belajar — tebal bawaan agar huruf
+      // tipis Scheherazade tetap tegas (menggantikan font-weight 700 yang
+      // sebelumnya dikodekan langsung di CSS .font-arabic-naskhi).
+      bold: true,
     },
+  },
+  uthmani: {
+    label: "Mushaf Standar (Utsman Taha)",
+    description:
+      "KFGQPC Utsman Taha Naskh — font resmi Kompleks Cetakan Al-Qur'an Raja Fahd (Madinah) yang dipakai mushaf standar di Indonesia dan dunia. Bentuk huruf, harakat, dan tajwid paling akrab di mata jamaah majelis tahlil.",
+    fontFamily: "var(--font-arabic-uthmani), 'KFGQPC Uthman Taha Naskh', 'Amiri Quran', serif",
+    cssClass: "font-arabic-uthmani",
+  },
+  noto: {
+    label: "Naskh Modern (Noto Naskh)",
+    description:
+      "Noto Naskh Arabic — naskh modern yang bersih dan tegas, standar aplikasi resmi dan bahan ajar digital bahasa Arab. Sangat terbaca di layar kecil HP.",
+    fontFamily: "var(--font-arabic-noto), 'Noto Naskh Arabic', 'Lateef', serif",
+    cssClass: "font-arabic-noto",
+  },
+  lateef: {
+    label: "Naskh Sederhana (Lateef)",
+    description:
+      "Lateef (SIL) — naskh ringan khas buku pelajaran bahasa Arab di sekolah dan madrasah. Huruf sederhana, cocok untuk latihan membaca harakat.",
+    fontFamily: "var(--font-arabic-lateef), 'Lateef', 'Scheherazade New', serif",
+    cssClass: "font-arabic-lateef",
   },
 };
