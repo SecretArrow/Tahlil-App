@@ -481,6 +481,7 @@ class TahlilContentUnitTest {
         // Mode-scoped indexOf resolves within the correct list.
         assertEquals(11, TahlilContent.indexOf("rk-tahlil-wirid", TahlilMode.Ringkas))
         assertEquals(-1, TahlilContent.indexOf("rk-tahlil-wirid", TahlilMode.Lengkap))
-        assertEquals(3, TahlilContent.indexOf("tahlil-la-ilaha-illallah", TahlilMode.Lengkap))
+        // Tahlil Lengkap: section number 22 → index 21 (0-based).
+        assertEquals(21, TahlilContent.indexOf("tahlil-la-ilaha-illallah", TahlilMode.Lengkap))
     }
 }
