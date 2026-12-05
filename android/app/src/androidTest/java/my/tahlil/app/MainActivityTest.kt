@@ -20,7 +20,7 @@ import org.junit.runner.RunWith
  * The most important test is [appLaunchesWithoutCrash] — if the app
  * crashes on launch, this test fails and blocks the release.
  *
- * [tappingMulaiNavigatesToPembukaan] verifies that the home screen
+ * [tappingMulaiNavigatesToFirstSection] verifies that the home screen
  * renders the CTA buttons AND that navigation to a section works
  * end-to-end. This is a stronger test than just checking for text
  * existence (which can be flaky on slow emulators due to LazyColumn
@@ -48,7 +48,7 @@ class MainActivityTest {
     }
 
     @Test
-    fun tappingMulaiNavigatesToPembukaan() {
+    fun tappingMulaiNavigatesToFirstSection() {
         // Wait for the home screen to render (LazyColumn on a slow
         // emulator can take a few seconds to compose the first items).
         // We poll for the CTA button "Mulai" to appear.
@@ -60,14 +60,14 @@ class MainActivityTest {
         composeRule.onAllNodesWithText("Mulai")[0].performClick()
         // Wait for the section detail screen to render.
         composeRule.waitForIdle()
-        // After navigation, the first section title (contains "Pembuka")
-        // appears in the section title (and possibly the drawer).
-        // Assert at least one is displayed.
+        // Default reading mode is Ringkas whose first section is
+        // "Tawassul / Hadhoroh Pertama" — after navigation its card
+        // title is displayed (and possibly also listed in the drawer).
         composeRule.waitUntil(timeoutMillis = 10_000L) {
-            composeRule.onAllNodesWithText("Pembuka", substring = true)
+            composeRule.onAllNodesWithText("Hadhoroh", substring = true)
                 .fetchSemanticsNodes().isNotEmpty()
         }
-        composeRule.onAllNodesWithText("Pembuka", substring = true)[0]
+        composeRule.onAllNodesWithText("Hadhoroh", substring = true)[0]
             .assertIsDisplayed()
     }
 }
