@@ -4,7 +4,28 @@ import * as React from "react";
 import { motion, useScroll, useMotionValueEvent } from "framer-motion";
 import { Menu, Moon, BookOpen, X, Type, Eye } from "lucide-react";
 import { ThemeToggle } from "@/components/theme-toggle";
-import { tahlilSections } from "@/data/tahlil-content";
+import { getTahlilSections, type TahlilMode } from "@/data/tahlil-content-ringkas";
+import { useTahlilMode } from "@/components/tahlil-mode-provider";
+
+/** Item nav desktop — kurasi per mode agar label tidak duplikat. */
+const navItems: Record<TahlilMode, { id: string; label: string }[]> = {
+  ringkas: [
+    { id: "rk-tawassul-nabi", label: "Tawassul" },
+    { id: "rk-surah-al-ikhlas", label: "Ikhlas" },
+    { id: "rk-surah-al-falaq", label: "Falaq" },
+    { id: "rk-surah-an-nas", label: "Nas" },
+    { id: "rk-surah-al-fatihah", label: "Fatihah" },
+    { id: "rk-tahlil-wirid", label: "Tahlil" },
+  ],
+  lengkap: [
+    { id: "pembuka-basmalah-syahadat", label: "Pembuka" },
+    { id: "tawassul-nabi", label: "Tawassul" },
+    { id: "surah-al-ikhlas", label: "Ikhlas" },
+    { id: "ayat-kursi", label: "Ayat Kursi" },
+    { id: "tahlil-la-ilaha-illallah", label: "Tahlil" },
+    { id: "doa-tahlil-pembuka-doa", label: "Doa" },
+  ],
+};
 
 type HeaderProps = {
   onOpenNav: () => void;
@@ -13,6 +34,8 @@ type HeaderProps = {
 };
 
 export function Header({ onOpenNav, onOpenArabicStyle, onOpenDisplay }: HeaderProps) {
+  const { mode } = useTahlilMode();
+  const sections = getTahlilSections(mode);
   const { scrollY } = useScroll();
   const [scrolled, setScrolled] = React.useState(false);
   const [activeId, setActiveId] = React.useState<string>("");
@@ -21,7 +44,7 @@ export function Header({ onOpenNav, onOpenArabicStyle, onOpenDisplay }: HeaderPr
     setScrolled(v > 24);
   });
 
-  // Track active section
+  // Track active section — re-run saat mode berganti (set seksi berubah).
   React.useEffect(() => {
     const observer = new IntersectionObserver(
       (entries) => {
@@ -33,12 +56,12 @@ export function Header({ onOpenNav, onOpenArabicStyle, onOpenDisplay }: HeaderPr
       },
       { rootMargin: "-30% 0px -55% 0px", threshold: 0 },
     );
-    tahlilSections.forEach((s) => {
+    sections.forEach((s) => {
       const el = document.getElementById(s.id);
       if (el) observer.observe(el);
     });
     return () => observer.disconnect();
-  }, []);
+  }, [mode, sections]);
 
   return (
     <motion.header
@@ -65,24 +88,16 @@ export function Header({ onOpenNav, onOpenArabicStyle, onOpenDisplay }: HeaderPr
           <div className="flex flex-col leading-none">
             <span className="font-semibold tracking-tight">Tahlil</span>
             <span className="text-[10px] uppercase tracking-[0.18em] text-muted-foreground">
-              Tahlil Lengkap
+              {mode === "ringkas" ? "Tahlil Ringkas" : "Tahlil Lengkap"}
             </span>
           </div>
         </a>
 
         {/* Desktop nav */}
         <nav className="hidden lg:flex items-center gap-1.5">
-          {tahlilSections.slice(0, 6).map((s) => {
-            // Disambiguate short labels so the two Tahlil sections don't
-            // both render as "Tahlil". Section 3 keeps "Tahlil" (the main
-            // recitation); section 4 ("Tahlil & Surat-Surat") becomes
-            // "Surat-Surat". Section 6 shows its full short title.
-            const label =
-              s.id === "tahlil-1"
-                ? "Surat-Surat"
-                : s.id === "ayat-kursi"
-                  ? "Ayat Kursi"
-                  : s.title.split(" ")[0];
+          {navItems[mode].map(({ id, label }) => {
+            const s = sections.find((sec) => sec.id === id);
+            if (!s) return null;
             const isActive = activeId === s.id;
             return (
               <a
@@ -144,6 +159,8 @@ export function Header({ onOpenNav, onOpenArabicStyle, onOpenDisplay }: HeaderPr
 }
 
 export function MobileNav({ open, onClose }: { open: boolean; onClose: () => void }) {
+  const { mode, setMode } = useTahlilMode();
+  const sections = getTahlilSections(mode);
   return (
     <motion.div
       initial={false}
@@ -156,7 +173,7 @@ export function MobileNav({ open, onClose }: { open: boolean; onClose: () => voi
         <div className="flex items-center justify-between border-b border-border p-4">
           <div>
             <p className="font-semibold">Daftar Isi</p>
-            <p className="text-xs text-muted-foreground">{tahlilSections.length} bagian</p>
+            <p className="text-xs text-muted-foreground">{sections.length} bagian</p>
           </div>
           <button
             type="button"
@@ -168,7 +185,7 @@ export function MobileNav({ open, onClose }: { open: boolean; onClose: () => voi
           </button>
         </div>
         <nav className="flex-1 overflow-y-auto p-3">
-          {tahlilSections.map((s) => (
+          {sections.map((s) => (
             <a
               key={s.id}
               href={`#${s.id}`}
@@ -189,8 +206,31 @@ export function MobileNav({ open, onClose }: { open: boolean; onClose: () => voi
             </a>
           ))}
         </nav>
-        <div className="border-t border-border p-4 text-center text-xs text-muted-foreground">
-          Sumber: Salik Channel
+        <div className="border-t border-border p-4">
+          <div className="mb-3">
+            <p className="mb-1.5 text-center text-[11px] uppercase tracking-wide text-muted-foreground">
+              Mode Bacaan
+            </p>
+            <div className="flex items-center rounded-full border border-border bg-card p-1">
+              {(["ringkas", "lengkap"] as const).map((m) => (
+                <button
+                  key={m}
+                  type="button"
+                  onClick={() => setMode(m)}
+                  className={`flex-1 rounded-full px-4 py-1.5 text-xs font-semibold transition-all ${
+                    mode === m
+                      ? "bg-primary text-primary-foreground shadow"
+                      : "text-muted-foreground hover:text-foreground"
+                  }`}
+                >
+                  {m === "ringkas" ? "Ringkas" : "Lengkap"}
+                </button>
+              ))}
+            </div>
+          </div>
+          <p className="text-center text-xs text-muted-foreground">
+            Sumber: {mode === "ringkas" ? "Tahlil & Doa Arwah — NU Online / MUI" : "Salik Channel"}
+          </p>
         </div>
       </div>
     </motion.div>

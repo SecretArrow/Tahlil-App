@@ -9,10 +9,13 @@ import { ScrollProgress } from "@/components/scroll-progress";
 import { AutoScroll } from "@/components/auto-scroll";
 import { ArabicStylePanel } from "@/components/arabic-style-panel";
 import { DisplaySettingsPanel } from "@/components/display-settings-panel";
-import { tahlilSections } from "@/data/tahlil-content";
+import { getTahlilSections } from "@/data/tahlil-content-ringkas";
+import { useTahlilMode } from "@/components/tahlil-mode-provider";
 import { BUILD_INFO } from "@/data/build-info";
 
 export default function Home() {
+  const { mode } = useTahlilMode();
+  const sections = getTahlilSections(mode);
   const [navOpen, setNavOpen] = React.useState(false);
   const [arabicStyleOpen, setArabicStyleOpen] = React.useState(false);
   const [displayOpen, setDisplayOpen] = React.useState(false);
@@ -53,7 +56,7 @@ export default function Home() {
         {/* Section list */}
         <div className="mx-auto max-w-3xl px-4 pb-20 sm:px-6 lg:px-8">
           <div className="space-y-8">
-            {tahlilSections.map((section) => (
+            {sections.map((section) => (
               <SectionCard key={section.id} section={section} />
             ))}
           </div>
@@ -66,7 +69,9 @@ export default function Home() {
           <div className="flex flex-col items-center justify-between gap-4 sm:flex-row">
             <div className="text-center sm:text-left">
               <p className="text-sm font-semibold">
-                Tahlil — Tahlil Lengkap Malam Jumat
+                {mode === "ringkas"
+                  ? "Tahlil — Tahlil Ringkas & Doa Arwah"
+                  : "Tahlil — Tahlil Lengkap Malam Jumat"}
                 <span
                   className="ms-2 inline-flex items-center rounded-full bg-muted px-2 py-0.5 align-middle text-[10px] font-medium text-muted-foreground"
                   title="Versi aplikasi — jika bukan versi terbaru, halaman ini cache lama atau deploy lama"
@@ -81,7 +86,9 @@ export default function Home() {
             <div className="text-center sm:text-right">
               <p className="text-xs text-muted-foreground">
                 Sumber konten: {""}
-                <span className="font-medium text-foreground">Salik Channel</span>
+                <span className="font-medium text-foreground">
+                  {mode === "ringkas" ? "Tahlil & Doa Arwah — NU Online / MUI" : "Salik Channel"}
+                </span>
               </p>
               <p className="mt-1 text-[11px] text-muted-foreground/70">
                 Dibuat untuk kepentingan ibadah &amp; pembelajaran.

@@ -67,8 +67,10 @@ import androidx.compose.ui.unit.sp
 import my.tahlil.app.BuildConfig
 import my.tahlil.app.data.HeroInfo
 import my.tahlil.app.data.TahlilContent
+import my.tahlil.app.data.TahlilMode
 import my.tahlil.app.ui.components.AutoScrollEngine
 import my.tahlil.app.ui.components.AutoScrollFab
+import my.tahlil.app.ui.components.ModeSwitcher
 import my.tahlil.app.ui.components.SectionCard
 import my.tahlil.app.ui.components.autoScrollTapControl
 import my.tahlil.app.ui.components.contentMaxWidth
@@ -83,21 +85,38 @@ private data class CtaButton(
     val primary: Boolean,
 )
 
-private val CtaButtons = listOf(
-    CtaButton("pembukaan", "Mulai", primary = true),
-    CtaButton("tahlil-ahli-kubur", "Tahlil", primary = false),
-    CtaButton("dzikir", "Dzikir", primary = false),
-    CtaButton("doa-pembuka", "Doa", primary = false),
+/** Per-mode CTA buttons — mirror `modeCtas` di web `hero.tsx`. */
+private val CtaButtonsRingkas = listOf(
+    CtaButton("rk-tawassul-nabi", "Mulai", primary = true),
+    CtaButton("rk-tahlil-wirid", "Tahlil", primary = false),
+    CtaButton("rk-doa-penutup", "Doa", primary = false),
+)
+
+private val CtaButtonsLengkap = listOf(
+    CtaButton("pembuka-basmalah-syahadat", "Mulai", primary = true),
+    CtaButton("tahlil-la-ilaha-illallah", "Tahlil", primary = false),
+    CtaButton("afdhaludz-dzikr", "Dzikir", primary = false),
+    CtaButton("doa-tahlil-pembuka-doa", "Doa", primary = false),
+)
+
+/** Per-mode hero description — mirror `modeDescriptions` di web. */
+private val modeDescriptions = mapOf(
+    TahlilMode.Ringkas to
+        "Rangkaian ringkas tahlil dan doa arwah sesuai standar Tahlil & Doa Arwah Indonesia — tawassul, surat-surat pilihan, tahlil & wirid, hingga doa penutup.",
+    TahlilMode.Lengkap to HeroInfo.description,
 )
 
 /**
- * HomeScreen — hero + scroll list of all 11 sections.
+ * HomeScreen — hero + scroll list of the sections of the active reading
+ * mode (Ringkas 14 seksi / Lengkap 32 seksi).
  *
  * Each section is wrapped in a `key`-anchored item so that active-section
  * tracking via [LazyListState] works (we read the first visible item index).
  *
  * The hero is the first item in the LazyColumn (so it scrolls with the
- * list, matching the web app's behavior).
+ * list, matching the web app's behavior). The hero carries the Ringkas /
+ * Lengkap mode switcher; switching modes swaps the whole section list and
+ * returns the scroll to the top (same behavior as the web).
  *
  * Features:
  *  - **BackHandler**: pressing the back button on the home screen shows a
@@ -129,6 +148,8 @@ fun HomeScreen(
     toggles: my.tahlil.app.data.DisplayToggles,
     style: my.tahlil.app.data.ArabicStyleSettings,
     isDark: Boolean,
+    readingMode: TahlilMode,
+    onReadingModeChange: (TahlilMode) -> Unit,
     onSectionClick: (String) -> Unit,
     onActiveSectionChange: (String) -> Unit,
     modifier: Modifier = Modifier,
@@ -140,8 +161,14 @@ fun HomeScreen(
     onClearLastRead: () -> Unit = {},
 ) {
     val state = rememberLazyListState()
-    val sections = remember { TahlilContent.sections }
+    val sections = remember(readingMode) { TahlilContent.sectionsFor(readingMode) }
     val scope = rememberCoroutineScope()
+
+    // Mode switched — the whole reading order changes, so return the list
+    // to the top (mirror of `window.scrollTo(top: 0)` di web hero).
+    LaunchedEffect(readingMode) {
+        state.scrollToItem(0)
+    }
 
     // --- Auto scroll (Gulir Otomatis) --------------------------------------
     // Start/stop via the bottom-start FAB; tap or long-press anywhere on the
@@ -275,6 +302,8 @@ fun HomeScreen(
 
             item(key = "hero", contentType = { "hero" }) {
                 Hero(
+                    readingMode = readingMode,
+                    onModeChange = onReadingModeChange,
                     onCtaClick = onSectionClick,
                 )
             }
@@ -425,13 +454,20 @@ private fun ContinueReadingCard(
 }
 
 /**
- * Hero — title, subtitle, description, Bismillah, and 4 CTA buttons.
+ * Hero — title, subtitle, description, Bismillah, the Ringkas / Lengkap
+ * mode switcher, and the per-mode CTA buttons.
  */
 @Composable
-private fun Hero(onCtaClick: (String) -> Unit, modifier: Modifier = Modifier) {
+private fun Hero(
+    readingMode: TahlilMode,
+    onModeChange: (TahlilMode) -> Unit,
+    onCtaClick: (String) -> Unit,
+    modifier: Modifier = Modifier,
+) {
     val primary = MaterialTheme.colorScheme.primary
     val secondary = MaterialTheme.colorScheme.secondary
     val tertiary = MaterialTheme.colorScheme.tertiary
+    val ctaButtons = if (readingMode == TahlilMode.Ringkas) CtaButtonsRingkas else CtaButtonsLengkap
 
     Box(modifier = modifier.fillMaxWidth()) {
         // Decorative background orbs
@@ -516,30 +552,60 @@ private fun Hero(onCtaClick: (String) -> Unit, modifier: Modifier = Modifier) {
                 modifier = Modifier.padding(horizontal = 8.dp),
             )
 
+            Spacer(Modifier.height(16.dp))
+
+            // Mode switcher — Ringkas / Lengkap (mirror web hero).
+            ModeSwitcher(
+                selected = readingMode,
+                onSelect = onModeChange,
+                modifier = Modifier.fillMaxWidth(),
+            )
+            Text(
+                text = readingMode.meta,
+                style = MaterialTheme.typography.labelSmall,
+                color = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.5f),
+                textAlign = TextAlign.Center,
+                modifier = Modifier.padding(top = 6.dp),
+            )
+
+            // Per-mode description
+            Text(
+                text = modeDescriptions.getValue(readingMode),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.6f),
+                textAlign = TextAlign.Center,
+                modifier = Modifier.padding(top = 8.dp, horizontal = 8.dp),
+            )
+
             Spacer(Modifier.height(20.dp))
 
-            // CTA buttons (2x2 grid on small screens)
+            // CTA buttons (2x2 grid on small screens) — per-mode targets.
             Row(
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                CtaButtons.take(2).forEach { btn ->
+                ctaButtons.take(2).forEach { btn ->
                     CtaChip(btn, onCtaClick, Modifier.weight(1f))
                 }
             }
-            Row(
-                modifier = Modifier.padding(top = 8.dp),
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                CtaButtons.drop(2).forEach { btn ->
-                    CtaChip(btn, onCtaClick, Modifier.weight(1f))
+            if (ctaButtons.size > 2) {
+                Row(
+                    modifier = Modifier.padding(top = 8.dp),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    ctaButtons.drop(2).forEach { btn ->
+                        CtaChip(btn, onCtaClick, Modifier.weight(1f))
+                    }
                 }
             }
 
             Spacer(Modifier.height(8.dp))
             Text(
-                text = "Sumber: ${HeroInfo.source}",
+                text = "Sumber: " + when (readingMode) {
+                    TahlilMode.Ringkas -> "Tahlil & Doa Arwah (NU Online / MUI)"
+                    TahlilMode.Lengkap -> HeroInfo.source
+                },
                 style = MaterialTheme.typography.labelSmall,
                 color = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.5f),
             )

@@ -40,6 +40,35 @@ data class Section(
     val blocks: List<ContentBlock>,
 )
 
+/**
+ * Mode bacaan Tahlil:
+ *  - [Ringkas] — 14 seksi sesuai standar "Tahlil & Doa Arwah" Indonesia
+ *    (NU Online / MUI): 4 tawassul, surat-surat pilihan, tahlil & wirid,
+ *    doa tahlil, penutup. DEFAULT — sesuai versi web.
+ *  - [Lengkap] — 32 seksi Kitab Tahlil Lengkap (Malam Jumat).
+ *
+ * Pilihan dipersist di DataStore sehingga user kembali ke mode terakhir
+ * (mirror dari `tahlil-mode-provider.tsx` di web).
+ */
+enum class TahlilMode(val storageKey: String, val label: String, val meta: String) {
+    Ringkas(
+        storageKey = "ringkas",
+        label = "Ringkas",
+        meta = "14 bagian — Tahlil & Doa Arwah (NU Online / MUI)",
+    ),
+    Lengkap(
+        storageKey = "lengkap",
+        label = "Lengkap",
+        meta = "32 bagian — Kitab Tahlil Lengkap Malam Jumat",
+    );
+
+    companion object {
+        /** Unknown/legacy keys fall back to [Ringkas] (the web default). */
+        fun fromStorageKey(key: String?): TahlilMode =
+            values().firstOrNull { it.storageKey == key } ?: Ringkas
+    }
+}
+
 /** Hero copy shown at the top of the home screen. */
 object HeroInfo {
     const val title = "Tahlil & Doa"
@@ -51,9 +80,16 @@ object HeroInfo {
 }
 
 /**
- * Singleton holding the full content of the prayer book — Tahlil Lengkap
- * (Malam Jumat) with 32 sections, sourced from Kitab Tahlil
- * Lengkap. Mirrors `src/data/tahlil-content.ts` of the web app.
+ * Singleton holding the full content of the prayer book.
+ *
+ *  - [sections]        — Tahlil Lengkap (Malam Jumat), 32 seksi, sourced
+ *    from Kitab Tahlil Lengkap. Mirrors `src/data/tahlil-content.ts`.
+ *  - [sectionsRingkas] — Tahlil Ringkas (standar Tahlil & Doa Arwah
+ *    Indonesia — NU Online / MUI), 14 seksi. Mirrors
+ *    `src/data/tahlil-content-ringkas.ts`. Blok yang teksnya identik
+ *    dengan versi lengkap dipakai ulang lewat [sectionById]/[blockOf]
+ *    sehingga perbaikan teks di satu tempat otomatis berlaku di kedua
+ *    versi — persis strategi file web.
  *
  * Loaded lazily on first access so the file doesn't pay an upfront cost on
  * app launch.
@@ -62,11 +98,42 @@ object TahlilContent {
 
     val sections: List<Section> by lazy { buildSections() }
 
-    /** Look up a section by its stable id. */
-    fun byId(id: String): Section? = sections.firstOrNull { it.id == id }
+    val sectionsRingkas: List<Section> by lazy { buildSectionsRingkas() }
 
-    /** Index of a section in the [sections] list, or -1 if not found. */
+    /** Daftar seksi sesuai mode bacaan. */
+    fun sectionsFor(mode: TahlilMode): List<Section> =
+        if (mode == TahlilMode.Ringkas) sectionsRingkas else sections
+
+    /** Look up a section by its stable id (searches BOTH modes' lists). */
+    fun byId(id: String): Section? =
+        sectionsRingkas.firstOrNull { it.id == id }
+            ?: sections.firstOrNull { it.id == id }
+
+    /**
+     * Index of a section within the given mode's list, or -1 if not found.
+     * (Detail screen memakai index ini untuk seeding posisi awal scroll.)
+     */
+    fun indexOf(id: String, mode: TahlilMode): Int =
+        sectionsFor(mode).indexOfFirst { it.id == id }
+
+    /** Index in the lengkap list (kept for tests / legacy callers). */
     fun indexOf(id: String): Int = sections.indexOfFirst { it.id == id }
+
+    /* --- helpers untuk reuse blok versi lengkap (mirror web) ------------ */
+
+    private fun sectionById(id: String): Section =
+        requireNotNull(sections.firstOrNull { it.id == id }) {
+            "Section \"$id\" tidak ditemukan di TahlilContent.sections"
+        }
+
+    private fun blockOf(sectionId: String, blockIndex: Int): ContentBlock =
+        requireNotNull(sectionById(sectionId).blocks.getOrNull(blockIndex)) {
+            "Block $blockIndex pada section \"$sectionId\" tidak ditemukan"
+        }
+
+    /** Reuse section versi lengkap dengan identitas baru (id/nomor/judul). */
+    private fun reuse(sourceId: String, transform: (Section) -> Section): Section =
+        transform(sectionById(sourceId))
 
     private fun buildSections(): List<Section> = listOf(
 
@@ -170,10 +237,10 @@ Section(
     type = SectionType.Doa,
     blocks = listOf(
         ContentBlock(
-                arabic = "ثُمَّ خُصُوْصًا إِلَى رُوْحِ ______، وَرُوْحِ ______، وَرُوْحِ ______، اَللّٰهُمَّ اغْفِرْ لَهُمْ وَارْحَمْهُمْ وَعَافِهِمْ وَاعْفُ عَنْهُمْ، شَيْءٌ لِلّٰهِ لَهُمُ الْفَاتِحَةُ",
-                transliteration = "Tsumma khushûshan ilâ rûhi ______, wa rûhi ______, wa rûhi ______, Allâhummaghfir lahum warhamhum wa 'âfihim wa'fu 'anhum, syai'un lillâhi lahumul-Fâtihah",
-                translation = "Kemudian khususnya kepada roh ______, dan roh ______, dan roh ______ (sebutkan nama arwah yang dituju pada bagian ______). Ya Allah, ampunilah mereka, rahmatilah mereka, sejahterakanlah mereka, dan maafkanlah mereka. Al-Fatihah…",
-                note = "Sebutkan nama arwah yang dituju pada bagian ______ (dapat diisi hingga tiga arwah).",
+                arabic = "ثُمَّ إِلَى جَمِيْعِ أَهْلِ الْقُبُوْرِ مِمَّنْ ذُكِرَتْ أَسْمَاؤُهُ فِيْ هٰذِهِ الرِّسَالَةِ، حَضْرَةِ رُوْحِ ______، وَحَضْرَةِ رُوْحِ ______، وَحَضْرَةِ رُوْحِ ______، رَحِمَهُمُ اللّٰهُ وَغَفَرَهُمْ، الْفَاتِحَةُ",
+                transliteration = "Tsumma ilâ jamî'i ahlil-qubûri mimman dzukirat asmâ'uhu fî hâdzihir-risâlah, hadhrati rûhi ______, wa hadhrati rûhi ______, wa hadhrati rûhi ______, rahimahumullâhu wa ghafarahum, al-Fâtihah",
+                translation = "Kemudian kepada semua ahli kubur yang namanya disebut dalam risalah ini: kepada roh ______, dan roh ______, dan roh ______ (sebutkan nama arwah yang dituju). Semoga Allah merahmati dan mengampuni mereka. Al-Fatihah…",
+                note = "Sebutkan nama arwah yang dituju pada bagian ______ (dapat diisi hingga tiga arwah). Rumus standar Tahlil & Doa Arwah (MUI & NU Online).",
         )
     ),
 ),
@@ -187,9 +254,9 @@ Section(
     type = SectionType.Tahlil,
     blocks = listOf(
         ContentBlock(
-                arabic = "ثُمَّ إِلَى جَمِيْعِ أَهْلِ الْقُبُوْرِ مِنَ الْمُسْلِمِيْنَ وَالْمُسْلِمَاتِ وَالْمُؤْمِنِيْنَ وَالْمُؤْمِنَاتِ مِنْ مَشَارِقِ الْأَرْضِ إِلَى مَغَارِبِهَا بَرِّهَا وَبَحْرِهَا، خُصُوْصًا إِلَى اٰبَائِنَا وَأُمَّهَاتِنَا وَأَجْدَادِنَا وَجَدَّاتِنَا وَمَشَايِخِنَا وَلِمَنِ اجْتَمَعْنَا هٰهُنَا بِسَبَبِهِ، الْفَاتِحَةُ",
-                transliteration = "Tsumma ilâ jamî'i ahlil-qubûri minal-muslimîna wal-muslimâti wal-mu'minîna wal-mu'minâti min masyâriqil-ardhi ilâ maghâribihâ barrihâ wa bahrihâ, khushûshan ilâ âbâ'inâ wa ummahâtinâ wa ajdâdinâ wa jaddâtinâ wa masyâyikhinâ wa liman ijtama'nâ hâhunâ bisababihi, al-Fâtihah",
-                translation = "Kemudian kepada semua ahli kubur dari kaum Muslimin, Muslimat, Mukminin, dan Mukminat dari timur bumi sampai baratnya, di darat maupun di laut, khususnya kepada bapak-bapak kami, ibu-ibu kami, kakek-kakek kami, nenek-nenek kami, guru-guru kami, dan kepada orang yang menjadi sebab kami berkumpul di sini. Al-Fatihah…",
+                arabic = "ثُمَّ إِلَى جَمِيْعِ أَهْلِ الْقُبُوْرِ مِنَ الْمُسْلِمِيْنَ وَالْمُسْلِمَاتِ وَالْمُؤْمِنِيْنَ وَالْمُؤْمِنَاتِ مِنْ مَشَارِقِ الْأَرْضِ إِلَى مَغَارِبِهَا بَرِّهَا وَبَحْرِهَا، خُصُوْصًا إِلَى اٰبَائِنَا وَأُمَّهَاتِنَا وَأَجْدَادِنَا وَجَدَّاتِنَا وَمَشَايِخِنَا وَمَشَايِخِ مَشَايِخِنَا وَأَسَاتِذَةِ أَسَاتِذَتِنَا وَلِمَنْ أَحْسَنَ إِلَيْنَا وَلِمَنِ اجْتَمَعْنَا هٰهُنَا بِسَبَبِهِ، الْفَاتِحَةُ",
+                transliteration = "Tsumma ilâ jamî'i ahlil-qubûri minal-muslimîna wal-muslimâti wal-mu'minîna wal-mu'minâti min masyâriqil-ardhi ilâ maghâribihâ barrihâ wa bahrihâ, khushûshan ilâ âbâ'inâ wa ummahâtinâ wa ajdâdinâ wa jaddâtinâ, wa masyâyikhinâ, wa masyâyikhi masyâyikhinâ, wa asâtidzati asâtidzatinâ, wa liman ahsana ilainâ, wa liman ijtama'nâ hâhunâ bisababihi, al-Fâtihah",
+                translation = "Kemudian kepada semua ahli kubur dari kaum Muslimin, Muslimat, Mukminin, dan Mukminat dari timur bumi sampai baratnya, di darat maupun di laut, khususnya kepada bapak-bapak kami, ibu-ibu kami, kakek-kakek kami, nenek-nenek kami, guru-guru kami, guru dari guru-guru kami, orang-orang yang berbuat baik kepada kami, serta orang yang menjadi sebab kami berkumpul di sini. Al-Fatihah…",
         )
     ),
 ),
@@ -634,6 +701,12 @@ Section(
                 arabic = "أَعُوْذُ بِاللّٰهِ مِنَ الشَّيْطَانِ الرَّجِيْمِ، بِسْمِ اللّٰهِ الرَّحْمٰنِ الرَّحِيْمِ، اَلْحَمْدُ لِلّٰهِ رَبِّ الْعٰلَمِيْنَ، حَمْدَ الشَّاكِرِيْنَ حَمْدَ النَّاعِمِيْنَ، حَمْدًا يُوَافِيْ نِعَمَهُ وَيُكَافِئُ مَزِيْدَهُ، يَا رَبَّنَا لَكَ الْحَمْدُ كَمَا يَنْبَغِيْ لِجَلَالِ وَجْهِكَ وَعَظِيْمِ سُلْطَانِكَ",
                 transliteration = "A'ûdzu billâhi minasy-syaithânir-rajîm. Bismillâhir-rahmânir-rahîm. Alhamdu lillâhi rabbil-'âlamîn, hamdasy-syâkirîn hamdan-nâ'imîn, hamdan yuwâfî ni'amahû wa yukâfi'u mazîdah. Yâ rabbanâ lakal-hamdu kamâ yanbaghî li jalâli wajhika wa 'azhîmi sulthânik",
                 translation = "Aku berlindung kepada Allah dari godaan setan yang terkutuk. Dengan menyebut nama Allah Yang Maha Pengasih lagi Maha Penyayang. Segala puji bagi Allah, Tuhan semesta alam, dengan pujian orang-orang yang bersyukur dan pujian orang-orang yang memperoleh nikmat, pujian yang sebanding dengan nikmat-nikmat-Nya dan menjamin tambahannya. Wahai Tuhan kami, hanya bagi-Mu segala puji, sebagaimana yang patut bagi keluhuran wajah-Mu dan keagungan kekuasaan-Mu.",
+        ),
+        ContentBlock(
+                arabic = "اَللّٰهُمَّ صَلِّ عَلَى سَيِّدِنَا مُحَمَّدٍ وَعَلَى اٰلِ سَيِّدِنَا مُحَمَّدٍ",
+                transliteration = "Allâhumma shalli 'alâ sayyidinâ Muhammadin wa 'alâ âli sayyidinâ Muhammadin",
+                translation = "Ya Allah, limpahkanlah rahmat kepada junjungan kami Nabi Muhammad dan kepada keluarga junjungan kami Nabi Muhammad.",
+                note = "Penutup pembuka doa sebelum masuk doa tahlil (standar MUI & NU Online).",
         )
     ),
 ),
@@ -700,6 +773,12 @@ Section(
                 translation = "Ya Allah, sesungguhnya kami memohon ridha-Mu dan surga, dan kami berlindung kepada-Mu dari murka-Mu dan api neraka. Ya Tuhan kami, berilah kami kebaikan di dunia dan kebaikan di akhirat, dan peliharalah kami dari siksa api neraka.",
         ),
         ContentBlock(
+                arabic = "رَبَّنَا أَرِنَا الْحَقَّ حَقًّا وَارْزُقْنَا اتِّبَاعَهُ، وَأَرِنَا الْبَاطِلَ بَاطِلًا وَارْزُقْنَا اجْتِنَابَهُ",
+                transliteration = "Rabbanâ arinâl-haqqa haqqan warzuqnat-tibâ'ah, wa arinâl-bâthila bâthilan warzuqnaj-tinâbah",
+                translation = "Ya Tuhan kami, tunjukkanlah kami kebenaran dengan jelas dan anugerahkanlah kemampuan untuk mengikutinya; tunjukkanlah kami yang batil dengan jelas dan anugerahkanlah kemampuan untuk menjauhinya.",
+                note = "Doa penutup tahlil (standar MUI & NU Online), dilanjutkan Subhâna rabbika + Al-Fatihah.",
+        ),
+        ContentBlock(
                 arabic = "سُبْحٰنَ رَبِّكَ رَبِّ الْعِزَّةِ عَمَّا يَصِفُوْنَ، وَسَلَامٌ عَلَى الْمُرْسَلِيْنَ، وَالْحَمْدُ لِلّٰهِ رَبِّ الْعٰلَمِيْنَ، اَلْفَاتِحَةُ",
                 transliteration = "Subhâna rabbika rabbil-'izzati 'ammâ yashifûn, wa salâmun 'alal-mursalîn, wal-hamdu lillâhi rabbil-'âlamîn. Al-Fâtihah",
                 translation = "Maha Suci Tuhanmu, Tuhan Yang Maha Perkasa, dari apa yang mereka sifatkan. Dan kesejahteraan dilimpahkan kepada para rasul. Dan segala puji bagi Allah, Tuhan semesta alam. (dilanjutkan Al-Fatihah penutup — lihat section 4)",
@@ -754,4 +833,204 @@ Section(
     ),
 ),
     )
+
+/* ------------------------------------------------------------------ */
+/* Blok spesifik versi ringkas                                          */
+/* ------------------------------------------------------------------ */
+
+/** Lafal transisi setelah Al-Ikhlas / Al-Falaq / An-Nas (standar NU Online). */
+private val transisiBlock = ContentBlock(
+    arabic = "لَا إِلٰهَ إِلَّا اللّٰهُ وَاللّٰهُ أَكْبَرُ",
+    transliteration = "Lâ ilâha illallâhu wallâhu akbar",
+    translation = "Tiada Tuhan yang berhak disembah selain Allah, Allah Maha Besar.",
+)
+
+private val transisiBlockWithNote = transisiBlock.copy(
+    note = "Dibaca setelah selesai Surah Al-Ikhlas, Al-Falaq, dan An-Nas.",
+)
+
+/** Sholawat kepada kekasih Allah — 2× (urutan wirid NU Online). */
+private val sholawatHabibikaX2 = ContentBlock(
+    arabic = "اَللّٰهُمَّ صَلِّ عَلَى حَبِيْبِكَ سَيِّدِنَا مُحَمَّدٍ وَعَلَى اٰلِهِ وَصَحْبِهِ وَسَلِّمْ",
+    transliteration = "Allâhumma shalli 'alâ habîbika sayyidinâ Muhammadin wa 'alâ âlihi wa shahbihi wa sallim (×2)",
+    translation = "Ya Allah, limpahkanlah rahmat kepada kekasih-Mu, junjungan kami Nabi Muhammad, serta keluarga dan sahabatnya. (×2)",
+    repeat = 2,
+)
+
+/** Sholawat penutup wirid — "wa bârik wa sallim ajma'în" (standar NU Online). */
+private val sholawatHabibikaBarik = ContentBlock(
+    arabic = "اَللّٰهُمَّ صَلِّ عَلَى حَبِيْبِكَ سَيِّدِنَا مُحَمَّدٍ وَعَلَى اٰلِهِ وَصَحْبِهِ وَبَارِكْ وَسَلِّمْ أَجْمَعِيْنَ",
+    transliteration = "Allâhumma shalli 'alâ habîbika sayyidinâ Muhammadin wa 'alâ âlihi wa shahbihi wa bârik wa sallim ajma'în",
+    translation = "Ya Allah, limpahkanlah rahmat kepada kekasih-Mu, junjungan kami Nabi Muhammad, serta keluarga dan sahabatnya; limpahkanlah pula berkah dan keselamatan kepada mereka seluruhnya.",
+)
+
+/**
+ * Doa "Allâhumma taqabbal..." versi NU Online: satu rangkaian lengkap
+ * sampai "khususan ilâ man ijtama'nâ hâhunâ bisababihi wa li ajlih".
+ * Penyebutan nama arwah (rûhi ___) tetap dimasukkan agar konsisten
+ * dengan versi lengkap dan standar MUI — nama arwah disebut di dua
+ * tempat: Tawassul Arwah Khusus (seksi 4) dan di sini pada doa.
+ */
+private val doaTaqabbalBlock = ContentBlock(
+    arabic = "اَللّٰهُمَّ تَقَبَّلْ وَأَوْصِلْ ثَوَابَ مَا قَرَأْنَاهُ مِنَ الْقُرْآنِ الْعَظِيْمِ وَمَا هَلَّلْنَا وَمَا سَبَّحْنَا وَمَا اسْتَغْفَرْنَا وَمَا صَلَّيْنَا عَلَى سَيِّدِنَا مُحَمَّدٍ صَلَّى اللّٰهُ عَلَيْهِ وَسَلِّمَ هَدِيَّةً وَاصِلَةً وَرَحْمَةً نَازِلَةً وَبَرَكَةً شَامِلَةً إِلَى حَضْرَةِ حَبِيْبِنَا وَشَفِيْعِنَا وَقُرَّةِ أَعْيُنِنَا سَيِّدِنَا وَمَوْلَانَا مُحَمَّدٍ صَلَّى اللّٰهُ عَلَيْهِ وَسَلِّمَ، وَإِلَى جَمِيْعِ إِخْوَانِهِ مِنَ الْأَنْبِيَاءِ وَالْمُرْسَلِيْنَ وَالْأَوْلِيَاءِ وَالشُّهَدَاءِ وَالصَّالِحِيْنَ وَالصَّحَابَةِ وَالتَّابِعِيْنَ وَالْعُلَمَاءِ الْعَامِلِيْنَ وَالْمُصَنِّفِيْنَ الْمُخْلِصِيْنَ وَجَمِيْعِ الْمُجَاهِدِيْنَ فِيْ سَبِيْلِ اللّٰهِ رَبِّ الْعٰلَمِيْنَ وَالْمَلَائِكَةِ الْمُقَرَّبِيْنَ، خُصُوْصًا إِلَى سَيِّدِنَا الشَّيْخِ عَبْدِ الْقَادِرِ الْجِيْلَانِيْ رَضِيَ اللّٰهُ عَنْهُ، ثُمَّ إِلَى أَرْوَاحِ جَمِيْعِ أَهْلِ الْقُبُوْرِ مِنَ الْمُسْلِمِيْنَ وَالْمُسْلِمَاتِ وَالْمُؤْمِنِيْنَ وَالْمُؤْمِنَاتِ مِنْ مَشَارِقِ الْأَرْضِ إِلَى مَغَارِبِهَا بَرِّهَا وَبَحْرِهَا، خُصُوْصًا إِلَى اٰبَائِنَا وَأُمَّهَاتِنَا وَأَجْدَادِنَا وَجَدَّاتِنَا، وَخُصُوْصًا إِلَى رُوْحِ ______، وَرُوْحِ ______، وَرُوْحِ ______، وَخُصُوْصًا إِلَى مَنِ اجْتَمَعْنَا هٰهُنَا بِسَبَبِهِ وَلِأَجْلِهِ",
+    transliteration = "Allâhumma taqabbal wa aushil tsawâba mâ qara'nâhu minal-qur'ânil-'azhîm, wa mâ hallalnâ, wa mâ sabbahnâ, wa mastaghfarnâ, wa mâ shallainâ 'alâ sayyidinâ Muhammadin shallallâhu 'alaihi wa sallam, hadiyyatan wâshilatan, wa rahmatan nâzilatan, wa barakatan syâmilatan, ilâ hadhrati habîbinâ wa syafî'inâ wa qurrati a'yuninâ, sayyidinâ wa maulânâ Muhammadin shallallâhu 'alaihi wa sallam, wa ilâ jamî'i ikhwânihi minal-anbiyâ'i wal-mursalîn, wal-auliyâ'i wasy-syuhadâ'i wash-shâlihîn, wash-shahâbati wat-tâbi'în, wal-'ulamâ'il-'âmilîn, wal-mushannifînal-mukhlishîn, wa jamî'il-mujâhidîna fî sabîlillâhi rabbil-'âlamîn, wal-malâ'ikatil-muqarrabîn, khusûshan ilâ sayyidinâsy-syaikh 'Abdil-Qâdir al-Jîlânî radhiyallâhu 'anhu, tsumma ilâ arwâhi jamî'i ahlil-qubûri minal-muslimîna wal-muslimâti wal-mu'minîna wal-mu'minâti min masyâriqil-ardhi ilâ maghâribihâ barrihâ wa bahrihâ, khusûshan ilâ âbâ'inâ wa ummahâtinâ wa ajdâdinâ wa jaddâtinâ, wa khusûshan ilâ rûhi ______, wa rûhi ______, wa rûhi ______, wa khusûshan ilâ man ijtama'nâ hâhunâ bisababihi wa li ajlih",
+    translation = "Ya Allah, terimalah dan sampaikanlah pahala Al-Qur'an yang agung yang telah kami baca, tahlil kami, tasbih kami, istighfar kami, dan sholawat kami kepada junjungan kami Nabi Muhammad ﷺ, sebagai hadiah yang tersambung, rahmat yang turun, dan berkah yang menyeluruh, kepada kekasih kami, pemberi syafaat kami, dan penyejuk mata kami, junjungan dan pemimpin kami Nabi Muhammad ﷺ, kepada semua saudara beliau dari kalangan para nabi dan rasul, para wali, para syuhada, orang-orang saleh, para sahabat, para tabi'in, para ulama yang mengamalkan ilmunya, para pengarang yang ikhlas, semua pejuang di jalan Allah Tuhan semesta alam, dan para malaikat yang dekat kepada Allah, khususnya kepada junjungan kami Syekh Abdul Qadir Al-Jailani — semoga Allah meridhainya — kemudian kepada arwah semua ahli kubur dari kaum Muslimin dan Muslimat, Mukminin dan Mukminat, dari timur bumi sampai baratnya, di darat maupun di laut, khususnya bapak-bapak kami, ibu-ibu kami, kakek-kakek dan nenek-nenek kami, khususnya kepada roh ______, dan roh ______, dan roh ______ (sebutkan nama arwah yang dituju pada bagian ______), dan khususnya kepada orang yang menjadi sebab kami berkumpul di sini dan untuk keperluannya.",
+    note = "Sebutkan nama arwah yang dituju pada bagian ______ (dapat diisi hingga tiga arwah). Nama arwah juga disebut pada Tawassul Arwah Khusus (seksi 4). Sesuai standar Tahlil & Doa Arwah (MUI & NU Online).",
+)
+
+/** Doa "Rabbanâ arinâl-haqqa..." versi NU Online (gabungan 3 permintaan). */
+private val doaRabbanaArinalHaqqaBlock = ContentBlock(
+    arabic = "رَبَّنَا أَرِنَا الْحَقَّ حَقًّا وَارْزُقْنَا اتِّبَاعَهُ، وَأَرِنَا الْبَاطِلَ بَاطِلًا وَارْزُقْنَا اجْتِنَابَهُ، رَبَّنَا اٰتِنَا فِي الدُّنْيَا حَسَنَةً وَفِي الْاٰخِرَةِ حَسَنَةً وَقِنَا عَذَابَ النَّارِ",
+    transliteration = "Rabbanâ arinâl-haqqa haqqan warzuqnat-tibâ'ah, wa arinâl-bâthila bâthilan warzuqnaj-tinâbah. Rabbanâ âtinâ fid-dunyâ hasanatan wa fil-âkhirati hasanatan wa qinâ 'adzâban-nâr",
+    translation = "Ya Tuhan kami, tunjukkanlah kami kebenaran dengan jelas dan anugerahkanlah kemampuan untuk mengikutinya; tunjukkanlah kami yang batil dengan jelas dan anugerahkanlah kemampuan untuk menjauhinya. Ya Tuhan kami, berilah kami kebaikan di dunia dan kebaikan di akhirat, dan peliharalah kami dari siksa api neraka.",
+)
+
+/** Penutup doa: Subhâna rabbika + Al-Fatihah (terjemahan versi ringkas). */
+private val doaSubhanaRabbikaBlock = ContentBlock(
+    arabic = blockOf("doa-tahlil-ampunan-ahli-kubur", 4).arabic ?: "",
+    transliteration = blockOf("doa-tahlil-ampunan-ahli-kubur", 4).transliteration,
+    translation = "Maha Suci Tuhanmu, Tuhan Yang Maha Perkasa, dari apa yang mereka sifatkan. Dan kesejahteraan dilimpahkan kepada para rasul. Dan segala puji bagi Allah, Tuhan semesta alam. Dilanjutkan membaca Surah Al-Fatihah.",
+)
+
+/* ------------------------------------------------------------------ */
+/* Rangkaian Tahlil Ringkas — 14 seksi                                  */
+/* ------------------------------------------------------------------ */
+
+private fun buildSectionsRingkas(): List<Section> = listOf(
+
+// 1 ──────────────────────────────────────────────────────────────────
+reuse("tawassul-nabi") {
+    it.copy(id = "rk-tawassul-nabi", number = 1)
+},
+
+// 2 ──────────────────────────────────────────────────────────────────
+reuse("tawassul-kedua") {
+    it.copy(id = "rk-tawassul-kedua", number = 2)
+},
+
+// 3 ──────────────────────────────────────────────────────────────────
+reuse("tawassul-ahli-kubur") {
+    it.copy(id = "rk-tawassul-ahli-kubur", number = 3)
+},
+
+// 4 ──────────────────────────────────────────────────────────────────
+reuse("tawassul-khusus-arwah") {
+    it.copy(
+        id = "rk-tawassul-arwah",
+        number = 4,
+        title = "Tawassul Arwah Khusus",
+        subtitle = "Kepada arwah yang dikirimi tahlil (sebutkan nama)",
+    )
+},
+
+// 5 ──────────────────────────────────────────────────────────────────
+Section(
+    id = "rk-surah-al-ikhlas",
+    number = 5,
+    title = "Surah Al-Ikhlas",
+    subtitle = "Surat ke-112, dibaca 3×",
+    type = SectionType.Surah,
+    blocks = listOf(blockOf("surah-al-ikhlas", 0), transisiBlockWithNote),
+),
+
+// 6 ──────────────────────────────────────────────────────────────────
+Section(
+    id = "rk-surah-al-falaq",
+    number = 6,
+    title = "Surah Al-Falaq",
+    subtitle = "Surat ke-113 — berlindung dari kejahatan makhluk",
+    type = SectionType.Surah,
+    blocks = listOf(blockOf("surah-al-falaq", 0), transisiBlock),
+),
+
+// 7 ──────────────────────────────────────────────────────────────────
+Section(
+    id = "rk-surah-an-nas",
+    number = 7,
+    title = "Surah An-Nas",
+    subtitle = "Surat ke-114 — berlindung dari bisikan setan",
+    type = SectionType.Surah,
+    blocks = listOf(blockOf("surah-an-nas", 0), transisiBlock),
+),
+
+// 8 ──────────────────────────────────────────────────────────────────
+reuse("surah-al-fatihah") {
+    it.copy(id = "rk-surah-al-fatihah", number = 8)
+},
+
+// 9 ──────────────────────────────────────────────────────────────────
+reuse("al-baqarah-1-5") {
+    it.copy(id = "rk-al-baqarah-1-5", number = 9)
+},
+
+// 10 ─────────────────────────────────────────────────────────────────
+reuse("al-baqarah-163") {
+    it.copy(id = "rk-al-baqarah-163", number = 10)
+},
+
+// 11 ─────────────────────────────────────────────────────────────────
+reuse("ayat-kursi") {
+    it.copy(id = "rk-ayat-kursi", number = 11)
+},
+
+// 12 ─────────────────────────────────────────────────────────────────
+Section(
+    id = "rk-tahlil-wirid",
+    number = 12,
+    title = "Tahlil dan Wirid",
+    subtitle = "Istighfar, afdhaludz dzikr, tahlil 100×, tasbih, dan sholawat",
+    type = SectionType.Tahlil,
+    blocks = listOf(
+        // Astaghfirullâhal-'azhîm ×3
+        blockOf("istighfar-sholawat-pengantar-tahlil", 0),
+        // Afdhaludz-dzikr + tiga kalimat hayyun
+        blockOf("afdhaludz-dzikr", 0),
+        blockOf("afdhaludz-dzikr", 1),
+        blockOf("afdhaludz-dzikr", 2),
+        // Lâ ilâha illallâh ×100
+        blockOf("tahlil-la-ilaha-illallah", 0),
+        // Sholawat pendek ×2
+        blockOf("sholawat-pendek-setelah-tahlil", 0),
+        // Subhânallâhi 'adada mâ khalaqallâh ×7
+        blockOf("dua-kalimat-ar-rahman", 1),
+        // Subhânallâhi wa bi hamdih, subhânallâhil-'azhîm ×33
+        blockOf("dua-kalimat-ar-rahman", 2),
+        // Sholawat habibika ×2 + wa bârik wa sallim ajma'în
+        sholawatHabibikaX2,
+        sholawatHabibikaBarik,
+    ),
+),
+
+// 13 ─────────────────────────────────────────────────────────────────
+Section(
+    id = "rk-doa-penutup",
+    number = 13,
+    title = "Doa Tahlil",
+    subtitle = "Pembuka doa, penyampaian pahala, ampunan ahli kubur, dan penutup",
+    type = SectionType.Doa,
+    blocks = listOf(
+        // A'ûdzu billâhi ... + Allâhumma shalli 'alâ sayyidinâ Muhammadin wa 'alâ âlih
+        blockOf("doa-tahlil-pembuka-doa", 0),
+        blockOf("doa-tahlil-pembuka-doa", 1),
+        // Allâhumma taqabbal ... (versi NU Online, dengan slot nama arwah)
+        doaTaqabbalBlock,
+        // Allâhummaghfir lahum warhamhum ... (ampunan ahli kubur)
+        blockOf("doa-tahlil-ampunan-ahli-kubur", 0),
+        // Rabbanâ arinâl-haqqa haqqan ... (versi NU Online)
+        doaRabbanaArinalHaqqaBlock,
+        // Subhâna rabbika ... Al-Fâtihah
+        doaSubhanaRabbikaBlock,
+    ),
+),
+
+// 14 ─────────────────────────────────────────────────────────────────
+reuse("salam-penutup") {
+    it.copy(
+        id = "rk-penutup",
+        number = 14,
+        title = "Penutup — Taqabbalallahu",
+        subtitle = "Doa mengakhiri majelis tahlil",
+    )
+},
+)
 }

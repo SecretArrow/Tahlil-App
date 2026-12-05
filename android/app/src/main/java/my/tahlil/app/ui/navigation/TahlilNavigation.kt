@@ -67,8 +67,10 @@ import androidx.navigation.navArgument
 import my.tahlil.app.data.ArabicStyleSettings
 import my.tahlil.app.data.DisplayToggles
 import my.tahlil.app.data.TahlilContent
+import my.tahlil.app.data.TahlilMode
 import my.tahlil.app.data.ThemeMode
 import my.tahlil.app.ui.components.Header
+import my.tahlil.app.ui.components.ModeSwitcher
 import my.tahlil.app.ui.screens.HomeScreen
 import my.tahlil.app.ui.screens.SectionDetailScreen
 import my.tahlil.app.ui.screens.SettingsScreen
@@ -110,12 +112,14 @@ fun TahlilNavigation(
     toggles: DisplayToggles,
     style: ArabicStyleSettings,
     themeMode: ThemeMode,
+    readingMode: TahlilMode,
     isDark: Boolean,
     isFullscreen: Boolean,
     lastReadSectionId: String?,
     onTogglesChange: (DisplayToggles) -> Unit,
     onStyleChange: (ArabicStyleSettings) -> Unit,
     onThemeModeChange: (ThemeMode) -> Unit,
+    onReadingModeChange: (TahlilMode) -> Unit,
     onToggleThemeClick: () -> Unit,
     onToggleFullscreen: () -> Unit,
     onSetLastReadSection: (String) -> Unit,
@@ -123,7 +127,10 @@ fun TahlilNavigation(
     modifier: Modifier = Modifier,
 ) {
     val navController = rememberNavController()
-    var activeSectionId by remember { mutableStateOf(TahlilContent.sections.firstOrNull()?.id ?: "") }
+    val sections = remember(readingMode) { TahlilContent.sectionsFor(readingMode) }
+    var activeSectionId by remember(readingMode) {
+        mutableStateOf(sections.firstOrNull()?.id ?: "")
+    }
     val drawerState = androidx.compose.material3.rememberDrawerState(
         initialValue = androidx.compose.material3.DrawerValue.Closed
     )
@@ -141,11 +148,12 @@ fun TahlilNavigation(
     // — but it resets on process death, which is fine: "first launch of
     // session" only means within a single foreground session.
     var hasAutoNavigated by rememberSaveable { mutableStateOf(false) }
-    LaunchedEffect(lastReadSectionId) {
+    LaunchedEffect(lastReadSectionId, readingMode) {
         if (!hasAutoNavigated && !lastReadSectionId.isNullOrEmpty()) {
-            // Verify the stored id still maps to a real section (in case the
-            // content was updated between sessions).
-            if (TahlilContent.byId(lastReadSectionId) != null) {
+            // Verify the stored id maps to a section in the CURRENT mode's
+            // list (a lengkap id won't exist in ringkas and vice versa —
+            // matching the web, where the continue card is mode-scoped).
+            if (sections.any { it.id == lastReadSectionId }) {
                 hasAutoNavigated = true
                 navController.navigate(Routes.section(lastReadSectionId)) {
                     launchSingleTop = true
@@ -158,6 +166,8 @@ fun TahlilNavigation(
         drawerState = drawerState,
         drawerContent = {
             DrawerContent(
+                readingMode = readingMode,
+                onReadingModeChange = onReadingModeChange,
                 activeSectionId = activeSectionId,
                 onSectionClick = { id ->
                     closeDrawer()
@@ -219,6 +229,8 @@ fun TahlilNavigation(
                             toggles = toggles,
                             style = style,
                             isDark = isDark,
+                            readingMode = readingMode,
+                            onReadingModeChange = onReadingModeChange,
                             onSectionClick = { id ->
                                 navController.navigate(Routes.section(id)) { launchSingleTop = true }
                                 onSetLastReadSection(id)
@@ -244,6 +256,7 @@ fun TahlilNavigation(
                             toggles = toggles,
                             style = style,
                             isDark = isDark,
+                            readingMode = readingMode,
                             onActiveSectionChange = { activeSectionId = it },
                         )
                         // Persist the last-read pointer whenever a section opens.
@@ -294,13 +307,18 @@ fun TahlilNavigation(
 /**
  * Drawer (Table of Contents) — shows the app logo at the top, a "Home" /
  * "Settings" pair of shortcuts, then a vertically-scrollable list of all
- * 11 sections.
+ * sections of the CURRENT reading mode (Ringkas = 14, Lengkap = 32).
+ *
+ * At the bottom sits the Mode Bacaan switcher (Ringkas / Lengkap) mirroring
+ * the web's MobileNav footer, followed by the source line.
  *
  * Tapping a section navigates to [Routes.SECTION] for that id; the
  * active section is highlighted.
  */
 @Composable
 private fun DrawerContent(
+    readingMode: TahlilMode,
+    onReadingModeChange: (TahlilMode) -> Unit,
     activeSectionId: String,
     onSectionClick: (String) -> Unit,
     onHomeClick: () -> Unit,
@@ -314,9 +332,9 @@ private fun DrawerContent(
         // Material3's ModalDrawerSheet does NOT scroll its content by itself:
         // its internal Column only applies DrawerDefaults.windowInsets
         // (status + navigation bars) and has NO verticalScroll (verified
-        // against the material3 1.3.0 sources). Without this scroll the 11
-        // "Daftar Isi" entries overflow on small screens or in landscape and
-        // the bottom sections are simply unreachable.
+        // against the material3 1.3.0 sources). Without this scroll the
+        // 32 "Daftar Isi" entries (mode Lengkap) overflow on small screens
+        // or in landscape and the bottom sections are simply unreachable.
         //
         // The sheet's own inset padding sits OUTSIDE this scroll, so while
         // scrolling nothing ever slides under the notification bar or the
@@ -325,7 +343,7 @@ private fun DrawerContent(
         // Deliberately a single `verticalScroll` — NOT a LazyColumn — so
         // there is never a nested-scrollable pair here (a historical
         // minified-release IncompatibleClassChangeError class of issue from
-        // mixed Compose 1.6/1.7 bytecode). 11 items is well within Column's
+        // mixed Compose 1.6/1.7 bytecode). 32 items is well within Column's
         // comfort zone (no perf concern).
         Column(
             modifier = Modifier
@@ -409,9 +427,9 @@ private fun DrawerContent(
             // Section entries — plain Column + forEach. The whole sheet
             // content already lives in the single vertically-scrollable
             // Column above; a second (nested) scrollable here is exactly the
-            // pattern we avoid. 11 items is well within Column's comfort
+            // pattern we avoid. ≤32 items is well within Column's comfort
             // zone (no perf concern).
-            val sections = remember { TahlilContent.sections }
+            val sections = remember(readingMode) { TahlilContent.sectionsFor(readingMode) }
             Column(
                 modifier = Modifier
                     .fillMaxWidth()
@@ -462,6 +480,41 @@ private fun DrawerContent(
                         ),
                     )
                 }
+            }
+
+            // --- Mode Bacaan switcher (bottom of the drawer) --------------
+            // Mirrors the web's MobileNav footer: "Mode Bacaan" caption,
+            // Ringkas/Lengkap pill toggle, then the source line.
+            Spacer(Modifier.height(16.dp))
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 24.dp, vertical = 8.dp),
+                horizontalAlignment = Alignment.CenterHorizontally,
+            ) {
+                Text(
+                    text = "Mode Bacaan",
+                    style = MaterialTheme.typography.labelMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.padding(bottom = 8.dp),
+                )
+                ModeSwitcher(
+                    selected = readingMode,
+                    onSelect = onReadingModeChange,
+                    modifier = Modifier.fillMaxWidth(),
+                )
+                Spacer(Modifier.height(10.dp))
+                Text(
+                    text = "Sumber: " + when (readingMode) {
+                        TahlilMode.Ringkas -> "Tahlil & Doa Arwah — NU Online / MUI"
+                        TahlilMode.Lengkap -> "Salik Channel"
+                    },
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    textAlign = androidx.compose.ui.text.style.TextAlign.Center,
+                    modifier = Modifier.fillMaxWidth(),
+                )
+                Spacer(Modifier.height(12.dp))
             }
         }
     }

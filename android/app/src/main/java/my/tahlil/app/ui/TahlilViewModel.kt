@@ -6,6 +6,7 @@ import androidx.lifecycle.viewModelScope
 import my.tahlil.app.data.ArabicStyleSettings
 import my.tahlil.app.data.DisplayToggles
 import my.tahlil.app.data.SettingsRepository
+import my.tahlil.app.data.TahlilMode
 import my.tahlil.app.data.ThemeMode
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -23,6 +24,8 @@ import kotlinx.coroutines.launch
  * - [lastReadSectionId]: persisted pointer to the last section the user opened
  *   (used by HomeScreen to show a "Continue reading" card + auto-navigate on
  *   app launch).
+ * - [readingMode]: persisted Ringkas/Lengkap choice (default Ringkas —
+ *   mirrors the web's `tahlil-mode-provider.tsx`).
  * - [isFullscreen]: session-only fullscreen toggle (NOT persisted — resets to
  *   false each launch). When true, MainActivity hides the system bars via
  *   WindowInsetsControllerCompat.
@@ -34,9 +37,11 @@ data class TahlilUiState(
     val isDark: Boolean = false,
     val isFullscreen: Boolean = false,
     val lastReadSectionId: String? = null,
+    val readingMode: TahlilMode = TahlilMode.Ringkas,
 )
 
-/** Internal helper so we can combine >5 flows via a nested combine(). */
+/** Internal helper so we can combine >5 flows via a nested combine().
+ *  [readingMode] is combined separately in [TahlilViewModel.uiState]. */
 private data class PersistedSettings(
     val toggles: DisplayToggles,
     val style: ArabicStyleSettings,
@@ -76,8 +81,9 @@ class TahlilViewModel(private val repo: SettingsRepository) : ViewModel() {
 
     val uiState: StateFlow<TahlilUiState> = combine(
         persisted,
+        repo.readingMode,
         _isFullscreen,
-    ) { p, isFullscreen ->
+    ) { p, readingMode, isFullscreen ->
         TahlilUiState(
             toggles = p.toggles,
             style = p.style,
@@ -85,6 +91,7 @@ class TahlilViewModel(private val repo: SettingsRepository) : ViewModel() {
             isDark = p.isDark,
             isFullscreen = isFullscreen,
             lastReadSectionId = p.lastRead,
+            readingMode = readingMode,
         )
     }.stateIn(
         scope = viewModelScope,
@@ -112,6 +119,11 @@ class TahlilViewModel(private val repo: SettingsRepository) : ViewModel() {
 
     fun setThemeMode(mode: ThemeMode) {
         viewModelScope.launch { repo.updateThemeMode(mode) }
+    }
+
+    /** Persist the Ringkas/Lengkap reading-mode choice. */
+    fun setReadingMode(mode: TahlilMode) {
+        viewModelScope.launch { repo.updateReadingMode(mode) }
     }
 
     /**

@@ -5,6 +5,7 @@ import { Toaster } from "@/components/ui/toaster";
 import { ThemeProvider } from "@/components/theme-provider";
 import { ArabicStyleProvider } from "@/components/arabic-style-provider";
 import { DisplaySettingsProvider } from "@/components/display-settings-provider";
+import { TahlilModeProvider } from "@/components/tahlil-mode-provider";
 import { getArabicStyleCookie, getDisplayTogglesCookie } from "@/lib/cookies/server";
 import { ArabicStyleSettings, defaultArabicSettings } from "@/data/arabic-style";
 import {
@@ -42,9 +43,9 @@ const jakarta = Plus_Jakarta_Sans({
 });
 
 export const metadata: Metadata = {
-  title: "Tahlil — Tahlil Lengkap Malam Jumat",
+  title: "Tahlil — Tahlil Ringkas & Lengkap Malam Jumat",
   description:
-    "Web Tahlil Lengkap: 32 bagian rangkaian zikir, tahlil, Al-Fatihah, Ayat Kursi, Al-Ikhlas, Al-Falaq, An-Nas, sholawat, dan doa untuk mendoakan para arwah kaum muslimin. Mendukung mode gelap/terang, responsif PC & Android.",
+    "Web Tahlil dengan dua mode: Ringkas (14 bagian, standar Tahlil & Doa Arwah Indonesia — tawassul, surat-surat pilihan, tahlil & wirid, doa) dan Lengkap (32 bagian kitab tahlil malam Jumat). Teks Arab, latin, dan terjemahan; mendukung mode gelap/terang, responsif PC & Android.",
   keywords: [
     "Tahlil",
     "Tahlil Lengkap",
@@ -71,9 +72,9 @@ export const metadata: Metadata = {
     apple: [{ url: "/apple-icon.png" }],
   },
   openGraph: {
-    title: "Tahlil — Tahlil Lengkap Malam Jumat",
+    title: "Tahlil — Tahlil Ringkas & Lengkap Malam Jumat",
     description:
-      "32 bagian rangkaian zikir, tahlil, dan doa untuk mendoakan para arwah kaum muslimin.",
+      "Dua mode bacaan: Ringkas (14 bagian, standar NU Online/MUI) dan Lengkap (32 bagian) untuk mendoakan para arwah kaum muslimin.",
     type: "website",
   },
 };
@@ -215,8 +216,10 @@ export default async function RootLayout({
         >
           <ArabicStyleProvider initialSettings={initialArabicStyle}>
             <DisplaySettingsProvider initialToggles={initialDisplayToggles}>
-              {children}
-              <Toaster />
+              <TahlilModeProvider>
+                {children}
+                <Toaster />
+              </TahlilModeProvider>
             </DisplaySettingsProvider>
           </ArabicStyleProvider>
         </ThemeProvider>

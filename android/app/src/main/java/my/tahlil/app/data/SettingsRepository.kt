@@ -80,6 +80,10 @@ class SettingsRepository(private val context: Context) {
     // --- Theme ------------------------------------------------------------
     private val KEY_THEME = stringPreferencesKey("theme_mode")
 
+    // --- Reading mode (Ringkas / Lengkap) ---------------------------------
+    // Mirrors the web's localStorage key "tahlil-mode" (tahlil-mode-provider.tsx).
+    private val KEY_READING_MODE = stringPreferencesKey("reading_mode")
+
     // --- Continue last reading -------------------------------------------
     private val KEY_LAST_READ_SECTION = stringPreferencesKey("last_read_section_id")
 
@@ -153,6 +157,14 @@ class SettingsRepository(private val context: Context) {
     }
 
     /**
+     * Mode bacaan tahlil (Ringkas / Lengkap). Default [TahlilMode.Ringkas]
+     * — sama dengan default versi web.
+     */
+    val readingMode: Flow<TahlilMode> = context.tahlilDataStore.data.map { p ->
+        TahlilMode.fromStorageKey(p[KEY_READING_MODE])
+    }
+
+    /**
      * Last section id the user opened — used by the Home screen to show a
      * "Continue reading" card and (optionally) auto-navigate to it on launch.
      */
@@ -204,6 +216,13 @@ class SettingsRepository(private val context: Context) {
     suspend fun updateThemeMode(mode: ThemeMode) {
         context.tahlilDataStore.edit { p ->
             p[KEY_THEME] = mode.storageKey
+        }
+    }
+
+    /** Persist the reading-mode choice (Ringkas / Lengkap). */
+    suspend fun updateReadingMode(mode: TahlilMode) {
+        context.tahlilDataStore.edit { p ->
+            p[KEY_READING_MODE] = mode.storageKey
         }
     }
 

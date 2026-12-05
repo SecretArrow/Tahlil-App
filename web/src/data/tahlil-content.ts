@@ -125,12 +125,12 @@ export const tahlilSections: Section[] = [
     blocks: [
       {
         arabic:
-          "ثُمَّ خُصُوْصًا إِلَى رُوْحِ ______، وَرُوْحِ ______، وَرُوْحِ ______، اَللّٰهُمَّ اغْفِرْ لَهُمْ وَارْحَمْهُمْ وَعَافِهِمْ وَاعْفُ عَنْهُمْ، شَيْءٌ لِلّٰهِ لَهُمُ الْفَاتِحَةُ",
+          "ثُمَّ إِلَى جَمِيْعِ أَهْلِ الْقُبُوْرِ مِمَّنْ ذُكِرَتْ أَسْمَاؤُهُ فِيْ هٰذِهِ الرِّسَالَةِ، حَضْرَةِ رُوْحِ ______، وَحَضْرَةِ رُوْحِ ______، وَحَضْرَةِ رُوْحِ ______، رَحِمَهُمُ اللّٰهُ وَغَفَرَهُمْ، الْفَاتِحَةُ",
         transliteration:
-          "Tsumma khushûshan ilâ rûhi ______, wa rûhi ______, wa rûhi ______, Allâhummaghfir lahum warhamhum wa 'âfihim wa'fu 'anhum, syai'un lillâhi lahumul-Fâtihah",
+          "Tsumma ilâ jamî'i ahlil-qubûri mimman dzukirat asmâ'uhu fî hâdzihir-risâlah, hadhrati rûhi ______, wa hadhrati rûhi ______, wa hadhrati rûhi ______, rahimahumullâhu wa ghafarahum, al-Fâtihah",
         translation:
-          "Kemudian khususnya kepada roh ______, dan roh ______, dan roh ______ (sebutkan nama arwah yang dituju pada bagian ______). Ya Allah, ampunilah mereka, rahmatilah mereka, sejahterakanlah mereka, dan maafkanlah mereka. Al-Fatihah…",
-        note: "Sebutkan nama arwah yang dituju pada bagian ______ (dapat diisi hingga tiga arwah).",
+          "Kemudian kepada semua ahli kubur yang namanya disebut dalam risalah ini: kepada roh ______, dan roh ______, dan roh ______ (sebutkan nama arwah yang dituju). Semoga Allah merahmati dan mengampuni mereka. Al-Fatihah…",
+        note: "Sebutkan nama arwah yang dituju pada bagian ______ (dapat diisi hingga tiga arwah). Rumus standar Tahlil & Doa Arwah (MUI & NU Online).",
       },
     ],
   },
@@ -144,11 +144,11 @@ export const tahlilSections: Section[] = [
     blocks: [
       {
         arabic:
-          "ثُمَّ إِلَى جَمِيْعِ أَهْلِ الْقُبُوْرِ مِنَ الْمُسْلِمِيْنَ وَالْمُسْلِمَاتِ وَالْمُؤْمِنِيْنَ وَالْمُؤْمِنَاتِ مِنْ مَشَارِقِ الْأَرْضِ إِلَى مَغَارِبِهَا بَرِّهَا وَبَحْرِهَا، خُصُوْصًا إِلَى اٰبَائِنَا وَأُمَّهَاتِنَا وَأَجْدَادِنَا وَجَدَّاتِنَا وَمَشَايِخِنَا وَلِمَنِ اجْتَمَعْنَا هٰهُنَا بِسَبَبِهِ، الْفَاتِحَةُ",
+          "ثُمَّ إِلَى جَمِيْعِ أَهْلِ الْقُبُوْرِ مِنَ الْمُسْلِمِيْنَ وَالْمُسْلِمَاتِ وَالْمُؤْمِنِيْنَ وَالْمُؤْمِنَاتِ مِنْ مَشَارِقِ الْأَرْضِ إِلَى مَغَارِبِهَا بَرِّهَا وَبَحْرِهَا، خُصُوْصًا إِلَى اٰبَائِنَا وَأُمَّهَاتِنَا وَأَجْدَادِنَا وَجَدَّاتِنَا وَمَشَايِخِنَا وَمَشَايِخِ مَشَايِخِنَا وَأَسَاتِذَةِ أَسَاتِذَتِنَا وَلِمَنْ أَحْسَنَ إِلَيْنَا وَلِمَنِ اجْتَمَعْنَا هٰهُنَا بِسَبَبِهِ، الْفَاتِحَةُ",
         transliteration:
-          "Tsumma ilâ jamî'i ahlil-qubûri minal-muslimîna wal-muslimâti wal-mu'minîna wal-mu'minâti min masyâriqil-ardhi ilâ maghâribihâ barrihâ wa bahrihâ, khushûshan ilâ âbâ'inâ wa ummahâtinâ wa ajdâdinâ wa jaddâtinâ wa masyâyikhinâ wa liman ijtama'nâ hâhunâ bisababihi, al-Fâtihah",
+          "Tsumma ilâ jamî'i ahlil-qubûri minal-muslimîna wal-muslimâti wal-mu'minîna wal-mu'minâti min masyâriqil-ardhi ilâ maghâribihâ barrihâ wa bahrihâ, khushûshan ilâ âbâ'inâ wa ummahâtinâ wa ajdâdinâ wa jaddâtinâ, wa masyâyikhinâ, wa masyâyikhi masyâyikhinâ, wa asâtidzati asâtidzatinâ, wa liman ahsana ilainâ, wa liman ijtama'nâ hâhunâ bisababihi, al-Fâtihah",
         translation:
-          "Kemudian kepada semua ahli kubur dari kaum Muslimin, Muslimat, Mukminin, dan Mukminat dari timur bumi sampai baratnya, di darat maupun di laut, khususnya kepada bapak-bapak kami, ibu-ibu kami, kakek-kakek kami, nenek-nenek kami, guru-guru kami, dan kepada orang yang menjadi sebab kami berkumpul di sini. Al-Fatihah…",
+          "Kemudian kepada semua ahli kubur dari kaum Muslimin, Muslimat, Mukminin, dan Mukminat dari timur bumi sampai baratnya, di darat maupun di laut, khususnya kepada bapak-bapak kami, ibu-ibu kami, kakek-kakek kami, nenek-nenek kami, guru-guru kami, guru dari guru-guru kami, orang-orang yang berbuat baik kepada kami, serta orang yang menjadi sebab kami berkumpul di sini. Al-Fatihah…",
       },
     ],
   },
@@ -650,6 +650,15 @@ export const tahlilSections: Section[] = [
         translation:
           "Aku berlindung kepada Allah dari godaan setan yang terkutuk. Dengan menyebut nama Allah Yang Maha Pengasih lagi Maha Penyayang. Segala puji bagi Allah, Tuhan semesta alam, dengan pujian orang-orang yang bersyukur dan pujian orang-orang yang memperoleh nikmat, pujian yang sebanding dengan nikmat-nikmat-Nya dan menjamin tambahannya. Wahai Tuhan kami, hanya bagi-Mu segala puji, sebagaimana yang patut bagi keluhuran wajah-Mu dan keagungan kekuasaan-Mu.",
       },
+      {
+        arabic:
+          "اَللّٰهُمَّ صَلِّ عَلَى سَيِّدِنَا مُحَمَّدٍ وَعَلَى اٰلِ سَيِّدِنَا مُحَمَّدٍ",
+        transliteration:
+          "Allâhumma shalli 'alâ sayyidinâ Muhammadin wa 'alâ âli sayyidinâ Muhammadin",
+        translation:
+          "Ya Allah, limpahkanlah rahmat kepada junjungan kami Nabi Muhammad dan kepada keluarga junjungan kami Nabi Muhammad.",
+        note: "Penutup pembuka doa sebelum masuk doa tahlil (standar MUI & NU Online).",
+      },
     ],
   },
 
@@ -728,6 +737,15 @@ export const tahlilSections: Section[] = [
           "Allâhumma innâ nas'aluka ridhâka wal-jannah, wa na'ûdzu bika min sakhatika wan-nâr. Rabbanâ âtinâ fid-dunyâ hasanatan wa fil-âkhirati hasanatan wa qinâ 'adzâban-nâr",
         translation:
           "Ya Allah, sesungguhnya kami memohon ridha-Mu dan surga, dan kami berlindung kepada-Mu dari murka-Mu dan api neraka. Ya Tuhan kami, berilah kami kebaikan di dunia dan kebaikan di akhirat, dan peliharalah kami dari siksa api neraka.",
+      },
+      {
+        arabic:
+          "رَبَّنَا أَرِنَا الْحَقَّ حَقًّا وَارْزُقْنَا اتِّبَاعَهُ، وَأَرِنَا الْبَاطِلَ بَاطِلًا وَارْزُقْنَا اجْتِنَابَهُ",
+        transliteration:
+          "Rabbanâ arinâl-haqqa haqqan warzuqnat-tibâ'ah, wa arinâl-bâthila bâthilan warzuqnaj-tinâbah",
+        translation:
+          "Ya Tuhan kami, tunjukkanlah kami kebenaran dengan jelas dan anugerahkanlah kemampuan untuk mengikutinya; tunjukkanlah kami yang batil dengan jelas dan anugerahkanlah kemampuan untuk menjauhinya.",
+        note: "Doa penutup tahlil (standar MUI & NU Online), dilanjutkan Subhâna rabbika + Al-Fatihah.",
       },
       {
         arabic:

@@ -302,4 +302,185 @@ class TahlilContentUnitTest {
             }
         }
     }
+
+    // ---------------------------------------------------------------------
+    // Tahlil Ringkas (mode ringkas — 14 seksi, mirror web ringkas file)
+    // ---------------------------------------------------------------------
+
+    @Test
+    fun ringkasSections_areLoaded() {
+        assertTrue(
+            "sectionsRingkas list should not be empty",
+            TahlilContent.sectionsRingkas.isNotEmpty(),
+        )
+    }
+
+    @Test
+    fun ringkas_hasFourteenSections() {
+        assertEquals(14, TahlilContent.sectionsRingkas.size)
+    }
+
+    @Test
+    fun ringkas_firstSection_isTawassulNabi() {
+        val first = TahlilContent.sectionsRingkas.first()
+        assertEquals("rk-tawassul-nabi", first.id)
+        assertEquals(1, first.number)
+    }
+
+    @Test
+    fun ringkas_lastSection_isPenutupTaqabbalallahu() {
+        val last = TahlilContent.sectionsRingkas.last()
+        assertEquals("rk-penutup", last.id)
+        assertEquals(14, last.number)
+        assertTrue(
+            "Ringkas penutup title should mention Taqabbalallahu",
+            last.title.contains("Taqabbalallahu"),
+        )
+    }
+
+    @Test
+    fun ringkasNumbers_areSequential1to14() {
+        TahlilContent.sectionsRingkas.forEachIndexed { idx, s ->
+            assertEquals(
+                "Ringkas section at index $idx (${s.id}) should have number ${idx + 1}",
+                idx + 1,
+                s.number,
+            )
+        }
+    }
+
+    @Test
+    fun ringkasIds_areUnique() {
+        val ids = TahlilContent.sectionsRingkas.map { it.id }
+        assertEquals(ids.size, ids.toSet().size)
+    }
+
+    @Test
+    fun ringkasIds_doNotCollideWithLengkapIds() {
+        val ringkasIds = TahlilContent.sectionsRingkas.map { it.id }.toSet()
+        val lengkapIds = TahlilContent.sections.map { it.id }.toSet()
+        val intersection = ringkasIds intersect lengkapIds
+        assertTrue(
+            "Ringkas ids must not collide with lengkap ids — got $intersection",
+            intersection.isEmpty(),
+        )
+    }
+
+    @Test
+    fun ringkas_allSections_haveAtLeastOneBlock() {
+        TahlilContent.sectionsRingkas.forEach { s ->
+            assertTrue("Ringkas section ${s.id} should have blocks", s.blocks.isNotEmpty())
+            s.blocks.forEach { b ->
+                assertTrue(
+                    "Ringkas block in ${s.id} has empty transliteration",
+                    b.transliteration.isNotBlank(),
+                )
+                assertTrue(
+                    "Ringkas block in ${s.id} has empty translation",
+                    b.translation.isNotBlank(),
+                )
+                assertNotNull("Ringkas block in ${s.id} should have arabic", b.arabic)
+                assertTrue(
+                    "Ringkas block in ${s.id} should have non-empty arabic",
+                    b.arabic!!.isNotEmpty(),
+                )
+            }
+        }
+    }
+
+    @Test
+    fun ringkas_tawassulArwah_carriesRuhNameSlots() {
+        val tawassul = TahlilContent.byId("rk-tawassul-arwah")
+        assertNotNull(tawassul)
+        val translit = tawassul!!.blocks.first().transliteration
+        // The tawassul formula names the arwah 3× (rûhi ___ slots).
+        assertEquals(3, Regex("rûhi _+").findAll(translit).count())
+    }
+
+    @Test
+    fun ringkas_doaTaqabbal_namesTheRuhLikeTheApp() {
+        // The doa in the ringkas mode must mention "rûhi ___" — the ruh-name
+        // placeholder — just like the lengkap version / the app standard
+        // (MUI). This guards the fix that re-added the ruh names to the doa.
+        val doa = TahlilContent.byId("rk-doa-penutup")
+        assertNotNull(doa)
+        val taqabbal = doa!!.blocks.first { it.transliteration.startsWith("Allâhumma taqabbal") }
+        val translit = taqabbal.transliteration
+        assertTrue(
+            "Doa taqabbal (ringkas) must contain 'wa khusûshan ilâ rûhi ___' placeholders",
+            translit.contains("khusûshan ilâ rûhi _"),
+        )
+        assertEquals(3, Regex("rûhi _+").findAll(translit).count())
+        // The Arabic must carry the same formula.
+        assertTrue(
+            "Arabic doa taqabbal (ringkas) must contain 'رُوْحِ ______'",
+            taqabbal.arabic!!.contains("رُوْحِ ______"),
+        )
+        // ...and still close with the NU Online formula.
+        assertTrue(
+            "Doa taqabbal (ringkas) must end with 'man ijtama'nâ hâhunâ'",
+            translit.contains("khusûshan ilâ man ijtama'nâ hâhunâ bisababihi wa li ajlih"),
+        )
+    }
+
+    @Test
+    fun ringkas_tahlilWirid_contains100xTahlil() {
+        val wirid = TahlilContent.byId("rk-tahlil-wirid")
+        assertNotNull(wirid)
+        // Lâ ilâha illallâh ×100 (identifiable unambiguously by repeat=100 —
+        // the afdhaludz-dzikr blocks also start with "Lâ ilâha illallâh").
+        val tahlilBlock = wirid!!.blocks.first { it.repeat == 100 }
+        assertTrue(
+            "The repeat=100 block must be the tahlil kalimat",
+            tahlilBlock.transliteration.contains("illallâh"),
+        )
+        // Sholawat habibika ×2 (NU Online wirid order) is also present.
+        assertTrue(
+            "Wirid should contain sholawat habibika ×2",
+            wirid.blocks.any { it.repeat == 2 && it.transliteration.contains("habîbika") },
+        )
+    }
+
+    @Test
+    fun ringkas_transisiAfterSurahs_present() {
+        // Each of Ikhlas/Falaq/Nas is closed with the NU Online transition lafal.
+        listOf("rk-surah-al-ikhlas", "rk-surah-al-falaq", "rk-surah-an-nas").forEach { id ->
+            val s = TahlilContent.byId(id)
+            assertNotNull("Missing ringkas section $id", s)
+            val last = s!!.blocks.last()
+            assertTrue(
+                "Last block of $id should be the transisi lafal",
+                last.transliteration.contains("wallâhu akbar"),
+            )
+        }
+    }
+
+    @Test
+    fun sectionsFor_returnsCorrectListPerMode() {
+        assertEquals(14, TahlilContent.sectionsFor(TahlilMode.Ringkas).size)
+        assertEquals(32, TahlilContent.sectionsFor(TahlilMode.Lengkap).size)
+        assertEquals(TahlilContent.sectionsRingkas, TahlilContent.sectionsFor(TahlilMode.Ringkas))
+        assertEquals(TahlilContent.sections, TahlilContent.sectionsFor(TahlilMode.Lengkap))
+    }
+
+    @Test
+    fun tahlilMode_fromStorageKey() {
+        assertEquals(TahlilMode.Ringkas, TahlilMode.fromStorageKey("ringkas"))
+        assertEquals(TahlilMode.Lengkap, TahlilMode.fromStorageKey("lengkap"))
+        // Unknown / legacy / null keys fall back to the web default (Ringkas).
+        assertEquals(TahlilMode.Ringkas, TahlilMode.fromStorageKey(null))
+        assertEquals(TahlilMode.Ringkas, TahlilMode.fromStorageKey("bogus"))
+    }
+
+    @Test
+    fun byId_and_indexOf_resolveBothModes() {
+        // Ringkas-only id resolves via byId (searches both lists).
+        val ringkas = TahlilContent.byId("rk-tahlil-wirid")
+        assertNotNull(ringkas)
+        assertEquals(12, ringkas!!.number)
+        // Mode-scoped indexOf resolves within the correct list.
+        assertEquals(11, TahlilContent.indexOf("rk-tahlil-wirid", TahlilMode.Ringkas))
+        assertEquals(-1, TahlilContent.indexOf("rk-tahlil-wirid", TahlilMode.Lengkap))
+        assertEquals(3, TahlilContent.indexOf("tahlil-la-ilaha-illallah", TahlilMode.Lengkap))
+    }
 }

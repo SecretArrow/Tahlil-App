@@ -21,6 +21,7 @@ import androidx.compose.ui.unit.dp
 import my.tahlil.app.data.ArabicStyleSettings
 import my.tahlil.app.data.DisplayToggles
 import my.tahlil.app.data.TahlilContent
+import my.tahlil.app.data.TahlilMode
 import my.tahlil.app.ui.components.AutoScrollEngine
 import my.tahlil.app.ui.components.AutoScrollFab
 import my.tahlil.app.ui.components.SectionCard
@@ -57,11 +58,12 @@ fun SectionDetailScreen(
     toggles: DisplayToggles,
     style: ArabicStyleSettings,
     isDark: Boolean,
+    readingMode: TahlilMode,
     modifier: Modifier = Modifier,
     contentPadding: PaddingValues = PaddingValues(0.dp),
     onActiveSectionChange: (String) -> Unit = {},
 ) {
-    val sections = remember { TahlilContent.sections }
+    val sections = remember(readingMode) { TahlilContent.sectionsFor(readingMode) }
     val startIndex = remember(sectionId, sections) {
         sections.indexOfFirst { it.id == sectionId }.coerceAtLeast(0)
     }

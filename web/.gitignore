@@ -1,1 +1,5 @@
 *.tsbuildinfo
+
+# ZCode Sites stage (build output, never commit)
+.zcode-site/
+.zcode-site.json
