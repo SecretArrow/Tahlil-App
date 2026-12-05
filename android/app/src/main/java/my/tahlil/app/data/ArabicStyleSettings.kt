@@ -18,32 +18,32 @@ import kotlinx.serialization.Serializable
 enum class ArabicStyleMode(val storageKey: String, val label: String, val description: String) {
     Standard(
         storageKey = "standard",
-        label = "Arab Standar (Amiri)",
+        label = "Amiri — Naskh Klasik (Arab Standar)",
         description = "Font Amiri — naskh klasik kitab: tampilan sederhana, bersih, dan harakat konvensional. Readability tinggi untuk teks sehari-hari."
     ),
     Quran(
         storageKey = "quran",
-        label = "Gaya Mushaf Al-Qur'an (Utsmani)",
+        label = "Amiri Quran — Gaya Mushaf (Utsmani)",
         description = "Font Amiri Quran — karakter Naskhi khas mushaf, bentuk sambungan huruf, ligatur, harakat, dan tanda baca Al-Qur'an yang lebih autentik."
     ),
     Naskhi(
         storageKey = "naskhi",
-        label = "Naskh Tradisional",
+        label = "Scheherazade New — Naskh Tradisional",
         description = "Font Scheherazade New (SIL) — struktur huruf horizontal lurus tanpa ligatur Utsmani, harakat lengkap, dan spasi antarbaris renggang."
     ),
     Uthmani(
         storageKey = "uthmani",
-        label = "Mushaf Standar (Utsman Taha)",
+        label = "Utsman Taha — Mushaf Standar Indonesia",
         description = "Font KFGQPC Utsman Taha Naskh — resmi Kompleks Cetakan Al-Qur'an Raja Fahd (Madinah), dipakai mushaf standar Indonesia & dunia. Paling akrab di mata jamaah majelis tahlil."
     ),
     Noto(
         storageKey = "noto",
-        label = "Naskh Modern (Noto)",
+        label = "Noto Naskh — Naskh Modern",
         description = "Font Noto Naskh Arabic — naskh modern bersih dan tegas, standar aplikasi resmi dan bahan ajar digital bahasa Arab. Sangat terbaca di layar HP."
     ),
     Lateef(
         storageKey = "lateef",
-        label = "Naskh Sederhana (Lateef)",
+        label = "Lateef — Naskh Ringan (Sekolah)",
         description = "Font Lateef (SIL) — naskh ringan khas buku pelajaran bahasa Arab di sekolah/madrasah; huruf sederhana untuk latihan membaca harakat."
     );
 

@@ -68,21 +68,21 @@ export const arabicStyleModes: Record<
   }
 > = {
   standard: {
-    label: "Arab Standar",
+    label: "Amiri — Naskh Klasik (Arab Standar)",
     description:
       "Tampilan sederhana, bersih, dan harakat konvensional. Font: Amiri — readability tinggi untuk teks sehari-hari.",
     fontFamily: "var(--font-arabic), 'Amiri', 'Scheherazade New', serif",
     cssClass: "font-arabic",
   },
   quran: {
-    label: "Gaya Mushaf Al-Qur'an (Utsmani)",
+    label: "Amiri Quran — Gaya Mushaf (Utsmani)",
     description:
       "Karakter Naskhi khas mushaf, bentuk sambungan huruf, ligatur, harakat, dan tanda baca Al-Qur'an yang lebih autentik. Font: Amiri Quran.",
     fontFamily: "var(--font-arabic-quran), 'Amiri Quran', 'Scheherazade New', serif",
     cssClass: "font-arabic-quran",
   },
   naskhi: {
-    label: "Naskh Tradisional",
+    label: "Scheherazade New — Naskh Tradisional",
     description:
       "Font Naskh tradisional (Scheherazade New), dengan struktur huruf horizontal lurus tanpa ligatur Utsmani, harakat lengkap, dan spasi antarbaris renggang agar setiap huruf & harakatnya jelas.",
     fontFamily: "var(--font-arabic-naskh), 'Scheherazade New', 'Amiri', serif",
@@ -100,21 +100,21 @@ export const arabicStyleModes: Record<
     },
   },
   uthmani: {
-    label: "Mushaf Standar (Utsman Taha)",
+    label: "Utsman Taha — Mushaf Standar Indonesia",
     description:
       "KFGQPC Utsman Taha Naskh — font resmi Kompleks Cetakan Al-Qur'an Raja Fahd (Madinah) yang dipakai mushaf standar di Indonesia dan dunia. Bentuk huruf, harakat, dan tajwid paling akrab di mata jamaah majelis tahlil.",
     fontFamily: "var(--font-arabic-uthmani), 'KFGQPC Uthman Taha Naskh', 'Amiri Quran', serif",
     cssClass: "font-arabic-uthmani",
   },
   noto: {
-    label: "Naskh Modern (Noto Naskh)",
+    label: "Noto Naskh — Naskh Modern",
     description:
       "Noto Naskh Arabic — naskh modern yang bersih dan tegas, standar aplikasi resmi dan bahan ajar digital bahasa Arab. Sangat terbaca di layar kecil HP.",
     fontFamily: "var(--font-arabic-noto), 'Noto Naskh Arabic', 'Lateef', serif",
     cssClass: "font-arabic-noto",
   },
   lateef: {
-    label: "Naskh Sederhana (Lateef)",
+    label: "Lateef — Naskh Ringan (Sekolah)",
     description:
       "Lateef (SIL) — naskh ringan khas buku pelajaran bahasa Arab di sekolah dan madrasah. Huruf sederhana, cocok untuk latihan membaca harakat.",
     fontFamily: "var(--font-arabic-lateef), 'Lateef', 'Scheherazade New', serif",
