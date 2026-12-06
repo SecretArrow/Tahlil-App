@@ -865,16 +865,33 @@ private val sholawatHabibikaBarik = ContentBlock(
 )
 
 /**
- * Doa "Allâhumma taqabbal..." versi NU Online: satu rangkaian lengkap
- * sampai "khususan ilâ man ijtama'nâ hâhunâ bisababihi wa li ajlih".
+ * Doa "Allâhumma taqabbal..." versi NU Online — dipecah menjadi dua
+ * block agar mudah dibedakan saat membaca:
+ *  1. `doaTaqabbalBlock` — penyampaian pahala bacaan kepada Nabi,
+ *     para nabi, wali, sahabat, ulama, ..., ditutup khususan kepada
+ *     Syekh Abdul Qadir Al-Jilani.
+ *  2. `doaTawassulArwahBlock` — tawassul kepada arwah (block terpisah):
+ *     ahlil-qubûri, bapak/ibu, kakek/nenek, slot nama arwah (rûhi ___),
+ *     dan majelis yang berkumpul.
  * Penyebutan nama arwah (rûhi ___) tetap dimasukkan agar konsisten
  * dengan versi lengkap dan standar MUI — nama arwah disebut di dua
  * tempat: Tawassul Arwah Khusus (seksi 4) dan di sini pada doa.
  */
 private val doaTaqabbalBlock = ContentBlock(
-    arabic = "اَللّٰهُمَّ تَقَبَّلْ وَأَوْصِلْ ثَوَابَ مَا قَرَأْنَاهُ مِنَ الْقُرْآنِ الْعَظِيْمِ وَمَا هَلَّلْنَا وَمَا سَبَّحْنَا وَمَا اسْتَغْفَرْنَا وَمَا صَلَّيْنَا عَلَى سَيِّدِنَا مُحَمَّدٍ صَلَّى اللّٰهُ عَلَيْهِ وَسَلِّمَ هَدِيَّةً وَاصِلَةً وَرَحْمَةً نَازِلَةً وَبَرَكَةً شَامِلَةً إِلَى حَضْرَةِ حَبِيْبِنَا وَشَفِيْعِنَا وَقُرَّةِ أَعْيُنِنَا سَيِّدِنَا وَمَوْلَانَا مُحَمَّدٍ صَلَّى اللّٰهُ عَلَيْهِ وَسَلِّمَ، وَإِلَى جَمِيْعِ إِخْوَانِهِ مِنَ الْأَنْبِيَاءِ وَالْمُرْسَلِيْنَ وَالْأَوْلِيَاءِ وَالشُّهَدَاءِ وَالصَّالِحِيْنَ وَالصَّحَابَةِ وَالتَّابِعِيْنَ وَالْعُلَمَاءِ الْعَامِلِيْنَ وَالْمُصَنِّفِيْنَ الْمُخْلِصِيْنَ وَجَمِيْعِ الْمُجَاهِدِيْنَ فِيْ سَبِيْلِ اللّٰهِ رَبِّ الْعٰلَمِيْنَ وَالْمَلَائِكَةِ الْمُقَرَّبِيْنَ، خُصُوْصًا إِلَى سَيِّدِنَا الشَّيْخِ عَبْدِ الْقَادِرِ الْجِيْلَانِيْ رَضِيَ اللّٰهُ عَنْهُ، ثُمَّ إِلَى أَرْوَاحِ جَمِيْعِ أَهْلِ الْقُبُوْرِ مِنَ الْمُسْلِمِيْنَ وَالْمُسْلِمَاتِ وَالْمُؤْمِنِيْنَ وَالْمُؤْمِنَاتِ مِنْ مَشَارِقِ الْأَرْضِ إِلَى مَغَارِبِهَا بَرِّهَا وَبَحْرِهَا، خُصُوْصًا إِلَى اٰبَائِنَا وَأُمَّهَاتِنَا وَأَجْدَادِنَا وَجَدَّاتِنَا، وَخُصُوْصًا إِلَى رُوْحِ ______، وَرُوْحِ ______، وَرُوْحِ ______، وَخُصُوْصًا إِلَى مَنِ اجْتَمَعْنَا هٰهُنَا بِسَبَبِهِ وَلِأَجْلِهِ",
-    transliteration = "Allâhumma taqabbal wa aushil tsawâba mâ qara'nâhu minal-qur'ânil-'azhîm, wa mâ hallalnâ, wa mâ sabbahnâ, wa mastaghfarnâ, wa mâ shallainâ 'alâ sayyidinâ Muhammadin shallallâhu 'alaihi wa sallam, hadiyyatan wâshilatan, wa rahmatan nâzilatan, wa barakatan syâmilatan, ilâ hadhrati habîbinâ wa syafî'inâ wa qurrati a'yuninâ, sayyidinâ wa maulânâ Muhammadin shallallâhu 'alaihi wa sallam, wa ilâ jamî'i ikhwânihi minal-anbiyâ'i wal-mursalîn, wal-auliyâ'i wasy-syuhadâ'i wash-shâlihîn, wash-shahâbati wat-tâbi'în, wal-'ulamâ'il-'âmilîn, wal-mushannifînal-mukhlishîn, wa jamî'il-mujâhidîna fî sabîlillâhi rabbil-'âlamîn, wal-malâ'ikatil-muqarrabîn, khusûshan ilâ sayyidinâsy-syaikh 'Abdil-Qâdir al-Jîlânî radhiyallâhu 'anhu, tsumma ilâ arwâhi jamî'i ahlil-qubûri minal-muslimîna wal-muslimâti wal-mu'minîna wal-mu'minâti min masyâriqil-ardhi ilâ maghâribihâ barrihâ wa bahrihâ, khusûshan ilâ âbâ'inâ wa ummahâtinâ wa ajdâdinâ wa jaddâtinâ, wa khusûshan ilâ rûhi ______, wa rûhi ______, wa rûhi ______, wa khusûshan ilâ man ijtama'nâ hâhunâ bisababihi wa li ajlih",
-    translation = "Ya Allah, terimalah dan sampaikanlah pahala Al-Qur'an yang agung yang telah kami baca, tahlil kami, tasbih kami, istighfar kami, dan sholawat kami kepada junjungan kami Nabi Muhammad ﷺ, sebagai hadiah yang tersambung, rahmat yang turun, dan berkah yang menyeluruh, kepada kekasih kami, pemberi syafaat kami, dan penyejuk mata kami, junjungan dan pemimpin kami Nabi Muhammad ﷺ, kepada semua saudara beliau dari kalangan para nabi dan rasul, para wali, para syuhada, orang-orang saleh, para sahabat, para tabi'in, para ulama yang mengamalkan ilmunya, para pengarang yang ikhlas, semua pejuang di jalan Allah Tuhan semesta alam, dan para malaikat yang dekat kepada Allah, khususnya kepada junjungan kami Syekh Abdul Qadir Al-Jailani — semoga Allah meridhainya — kemudian kepada arwah semua ahli kubur dari kaum Muslimin dan Muslimat, Mukminin dan Mukminat, dari timur bumi sampai baratnya, di darat maupun di laut, khususnya bapak-bapak kami, ibu-ibu kami, kakek-kakek dan nenek-nenek kami, khususnya kepada roh ______, dan roh ______, dan roh ______ (sebutkan nama arwah yang dituju pada bagian ______), dan khususnya kepada orang yang menjadi sebab kami berkumpul di sini dan untuk keperluannya.",
+    arabic = "اَللّٰهُمَّ تَقَبَّلْ وَأَوْصِلْ ثَوَابَ مَا قَرَأْنَاهُ مِنَ الْقُرْآنِ الْعَظِيْمِ وَمَا هَلَّلْنَا وَمَا سَبَّحْنَا وَمَا اسْتَغْفَرْنَا وَمَا صَلَّيْنَا عَلَى سَيِّدِنَا مُحَمَّدٍ صَلَّى اللّٰهُ عَلَيْهِ وَسَلِّمَ هَدِيَّةً وَاصِلَةً وَرَحْمَةً نَازِلَةً وَبَرَكَةً شَامِلَةً إِلَى حَضْرَةِ حَبِيْبِنَا وَشَفِيْعِنَا وَقُرَّةِ أَعْيُنِنَا سَيِّدِنَا وَمَوْلَانَا مُحَمَّدٍ صَلَّى اللّٰهُ عَلَيْهِ وَسَلِّمَ، وَإِلَى جَمِيْعِ إِخْوَانِهِ مِنَ الْأَنْبِيَاءِ وَالْمُرْسَلِيْنَ وَالْأَوْلِيَاءِ وَالشُّهَدَاءِ وَالصَّالِحِيْنَ وَالصَّحَابَةِ وَالتَّابِعِيْنَ وَالْعُلَمَاءِ الْعَامِلِيْنَ وَالْمُصَنِّفِيْنَ الْمُخْلِصِيْنَ وَجَمِيْعِ الْمُجَاهِدِيْنَ فِيْ سَبِيْلِ اللّٰهِ رَبِّ الْعٰلَمِيْنَ وَالْمَلَائِكَةِ الْمُقَرَّبِيْنَ، خُصُوْصًا إِلَى سَيِّدِنَا الشَّيْخِ عَبْدِ الْقَادِرِ الْجِيْلَانِيْ رَضِيَ اللّٰهُ عَنْهُ",
+    transliteration = "Allâhumma taqabbal wa aushil tsawâba mâ qara'nâhu minal-qur'ânil-'azhîm, wa mâ hallalnâ, wa mâ sabbahnâ, wa mastaghfarnâ, wa mâ shallainâ 'alâ sayyidinâ Muhammadin shallallâhu 'alaihi wa sallam, hadiyyatan wâshilatan, wa rahmatan nâzilatan, wa barakatan syâmilatan, ilâ hadhrati habîbinâ wa syafî'inâ wa qurrati a'yuninâ, sayyidinâ wa maulânâ Muhammadin shallallâhu 'alaihi wa sallam, wa ilâ jamî'i ikhwânihi minal-anbiyâ'i wal-mursalîn, wal-auliyâ'i wasy-syuhadâ'i wash-shâlihîn, wash-shahâbati wat-tâbi'în, wal-'ulamâ'il-'âmilîn, wal-mushannifînal-mukhlishîn, wa jamî'il-mujâhidîna fî sabîlillâhi rabbil-'âlamîn, wal-malâ'ikatil-muqarrabîn, khusûshan ilâ sayyidinâsy-syaikh 'Abdil-Qâdir al-Jîlânî radhiyallâhu 'anhu",
+    translation = "Ya Allah, terimalah dan sampaikanlah pahala Al-Qur'an yang agung yang telah kami baca, tahlil kami, tasbih kami, istighfar kami, dan sholawat kami kepada junjungan kami Nabi Muhammad ﷺ, sebagai hadiah yang tersambung, rahmat yang turun, dan berkah yang menyeluruh, kepada kekasih kami, pemberi syafaat kami, dan penyejuk mata kami, junjungan dan pemimpin kami Nabi Muhammad ﷺ, kepada semua saudara beliau dari kalangan para nabi dan rasul, para wali, para syuhada, orang-orang saleh, para sahabat, para tabi'in, para ulama yang mengamalkan ilmunya, para pengarang yang ikhlas, semua pejuang di jalan Allah Tuhan semesta alam, dan para malaikat yang dekat kepada Allah, khususnya kepada junjungan kami Syekh Abdul Qadir Al-Jailani — semoga Allah meridhainya.",
+)
+
+/**
+ * Tawassul kepada arwah — block terpisah dari doa taqabbal agar mudah
+ * dibedakan: ahlil-qubûri, bapak/ibu, kakek/nenek, slot nama arwah
+ * (rûhi ___), dan majelis yang berkumpul.
+ */
+private val doaTawassulArwahBlock = ContentBlock(
+    arabic = "ثُمَّ إِلَى أَرْوَاحِ جَمِيْعِ أَهْلِ الْقُبُوْرِ مِنَ الْمُسْلِمِيْنَ وَالْمُسْلِمَاتِ وَالْمُؤْمِنِيْنَ وَالْمُؤْمِنَاتِ مِنْ مَشَارِقِ الْأَرْضِ إِلَى مَغَارِبِهَا بَرِّهَا وَبَحْرِهَا، خُصُوْصًا إِلَى اٰبَائِنَا وَأُمَّهَاتِنَا وَأَجْدَادِنَا وَجَدَّاتِنَا، وَخُصُوْصًا إِلَى رُوْحِ ______، وَرُوْحِ ______، وَرُوْحِ ______، وَخُصُوْصًا إِلَى مَنِ اجْتَمَعْنَا هٰهُنَا بِسَبَبِهِ وَلِأَجْلِهِ",
+    transliteration = "Tsumma ilâ arwâhi jamî'i ahlil-qubûri minal-muslimîna wal-muslimâti wal-mu'minîna wal-mu'minâti min masyâriqil-ardhi ilâ maghâribihâ barrihâ wa bahrihâ, khusûshan ilâ âbâ'inâ wa ummahâtinâ wa ajdâdinâ wa jaddâtinâ, wa khusûshan ilâ rûhi ______, wa rûhi ______, wa rûhi ______, wa khusûshan ilâ man ijtama'nâ hâhunâ bisababihi wa li ajlih",
+    translation = "Kemudian kepada arwah semua ahli kubur dari kaum Muslimin dan Muslimat, Mukminin dan Mukminat, dari timur bumi sampai baratnya, di darat maupun di laut, khususnya bapak-bapak kami, ibu-ibu kami, kakek-kakek dan nenek-nenek kami, khususnya kepada roh ______, dan roh ______, dan roh ______ (sebutkan nama arwah yang dituju pada bagian ______), dan khususnya kepada orang yang menjadi sebab kami berkumpul di sini dan untuk keperluannya.",
     note = "Sebutkan nama arwah yang dituju pada bagian ______ (dapat diisi hingga tiga arwah). Nama arwah juga disebut pada Tawassul Arwah Khusus (seksi 4). Sesuai standar Tahlil & Doa Arwah (MUI & NU Online).",
 )
 
@@ -1012,8 +1029,10 @@ Section(
         // A'ûdzu billâhi ... + Allâhumma shalli 'alâ sayyidinâ Muhammadin wa 'alâ âlih
         blockOf("doa-tahlil-pembuka-doa", 0),
         blockOf("doa-tahlil-pembuka-doa", 1),
-        // Allâhumma taqabbal ... (versi NU Online, dengan slot nama arwah)
+        // Allâhumma taqabbal ... (versi NU Online) — block 1: penyampaian pahala bacaan
         doaTaqabbalBlock,
+        // Tsumma ilâ arwâhi ... — block 2: tawassul arwah (terpisah agar mudah dibedakan)
+        doaTawassulArwahBlock,
         // Allâhummaghfir lahum warhamhum ... (ampunan ahli kubur)
         blockOf("doa-tahlil-ampunan-ahli-kubur", 0),
         // Rabbanâ arinâl-haqqa haqqan ... (versi NU Online)

@@ -402,23 +402,33 @@ class TahlilContentUnitTest {
         // The doa in the ringkas mode must mention "rûhi ___" — the ruh-name
         // placeholder — just like the lengkap version / the app standard
         // (MUI). This guards the fix that re-added the ruh names to the doa.
+        // Since the block split, the doa consists of two blocks: (1) the
+        // "Allâhumma taqabbal..." block ending at Syekh Abdul Qadir
+        // Al-Jilani, and (2) the separate tawassul-arwah block starting
+        // with "Tsumma ilâ arwâhi" — the ruh slots live in block 2.
         val doa = TahlilContent.byId("rk-doa-penutup")
         assertNotNull(doa)
         val taqabbal = doa!!.blocks.first { it.transliteration.startsWith("Allâhumma taqabbal") }
-        val translit = taqabbal.transliteration
         assertTrue(
-            "Doa taqabbal (ringkas) must contain 'wa khusûshan ilâ rûhi ___' placeholders",
+            "Doa taqabbal (ringkas) block 1 must end at Syekh Abdul Qadir Al-Jilani",
+            taqabbal.transliteration.trimEnd().endsWith("'Abdil-Qâdir al-Jîlânî radhiyallâhu 'anhu"),
+        )
+        // The ruh slots live in the separate tawassul-arwah block.
+        val arwah = doa.blocks.first { it.transliteration.startsWith("Tsumma ilâ arwâhi") }
+        val translit = arwah.transliteration
+        assertTrue(
+            "Tawassul arwah (ringkas) must contain 'khusûshan ilâ rûhi ___' placeholders",
             translit.contains("khusûshan ilâ rûhi _"),
         )
         assertEquals(3, Regex("rûhi _+").findAll(translit).count())
         // The Arabic must carry the same formula.
         assertTrue(
-            "Arabic doa taqabbal (ringkas) must contain 'رُوْحِ ______'",
-            taqabbal.arabic!!.contains("رُوْحِ ______"),
+            "Arabic tawassul arwah (ringkas) must contain 'رُوْحِ ______'",
+            arwah.arabic!!.contains("رُوْحِ ______"),
         )
         // ...and still close with the NU Online formula.
         assertTrue(
-            "Doa taqabbal (ringkas) must end with 'man ijtama'nâ hâhunâ'",
+            "Tawassul arwah (ringkas) must end with 'man ijtama'nâ hâhunâ'",
             translit.contains("khusûshan ilâ man ijtama'nâ hâhunâ bisababihi wa li ajlih"),
         )
     }
