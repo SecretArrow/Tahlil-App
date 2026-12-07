@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- Adaptive-icon background (single flat color used by Android when the
-         vector drawable gradient cannot be rendered — e.g. older API levels). -->
-    <color name="ic_launcher_background">#065F46</color>
+    <!-- Adaptive-icon background — near-black green, mempertahankan look
+         foto buku asli (buku hijau di atas latar gelap). -->
+    <color name="ic_launcher_background">#0A130E</color>
 
     <!-- OKLCH-derived brand colors mirrored from Color.kt so XML themes can use them. -->
     <color name="brand_emerald_deep">#FF065F46</color>

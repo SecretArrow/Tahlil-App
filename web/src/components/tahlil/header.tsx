@@ -10,6 +10,7 @@ import { useTahlilMode } from "@/components/tahlil-mode-provider";
 /** Item nav desktop — kurasi per mode agar label tidak duplikat. */
 const navItems: Record<TahlilMode, { id: string; label: string }[]> = {
   ringkas: [
+    { id: "rk-pembuka", label: "Pembuka" },
     { id: "rk-tawassul-nabi", label: "Tawassul" },
     { id: "rk-surah-al-ikhlas", label: "Ikhlas" },
     { id: "rk-surah-al-falaq", label: "Falaq" },

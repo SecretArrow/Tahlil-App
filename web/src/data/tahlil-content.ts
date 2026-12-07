@@ -130,7 +130,7 @@ export const tahlilSections: Section[] = [
           "Tsumma ilâ jamî'i ahlil-qubûri mimman dzukirat asmâ'uhu fî hâdzihir-risâlah, hadhrati rûhi ______, wa hadhrati rûhi ______, wa hadhrati rûhi ______, rahimahumullâhu wa ghafarahum, al-Fâtihah",
         translation:
           "Kemudian kepada semua ahli kubur yang namanya disebut dalam risalah ini: kepada roh ______, dan roh ______, dan roh ______ (sebutkan nama arwah yang dituju). Semoga Allah merahmati dan mengampuni mereka. Al-Fatihah…",
-        note: "Sebutkan nama arwah yang dituju pada bagian ______ (dapat diisi hingga tiga arwah). Rumus standar Tahlil & Doa Arwah (MUI & NU Online).",
+        note: "Sebutkan nama arwah yang dituju pada bagian ______ (dapat diisi hingga tiga arwah).",
       },
     ],
   },
@@ -656,7 +656,7 @@ export const tahlilSections: Section[] = [
           "Allâhumma shalli 'alâ sayyidinâ Muhammadin wa 'alâ âli sayyidinâ Muhammadin",
         translation:
           "Ya Allah, limpahkanlah rahmat kepada junjungan kami Nabi Muhammad dan kepada keluarga junjungan kami Nabi Muhammad.",
-        note: "Penutup pembuka doa sebelum masuk doa tahlil (standar MUI & NU Online).",
+        note: "Penutup pembuka doa sebelum masuk doa tahlil.",
       },
     ],
   },
@@ -744,7 +744,7 @@ export const tahlilSections: Section[] = [
           "Rabbanâ arinâl-haqqa haqqan warzuqnat-tibâ'ah, wa arinâl-bâthila bâthilan warzuqnaj-tinâbah",
         translation:
           "Ya Tuhan kami, tunjukkanlah kami kebenaran dengan jelas dan anugerahkanlah kemampuan untuk mengikutinya; tunjukkanlah kami yang batil dengan jelas dan anugerahkanlah kemampuan untuk menjauhinya.",
-        note: "Doa penutup tahlil (standar MUI & NU Online), dilanjutkan Subhâna rabbika + Al-Fatihah.",
+        note: "Doa penutup tahlil, dilanjutkan Subhâna rabbika + Al-Fatihah.",
       },
       {
         arabic:

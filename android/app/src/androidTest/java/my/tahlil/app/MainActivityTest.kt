@@ -61,13 +61,13 @@ class MainActivityTest {
         // Wait for the section detail screen to render.
         composeRule.waitForIdle()
         // Default reading mode is Ringkas whose first section is
-        // "Tawassul / Hadhoroh Pertama" — after navigation its card
+        // "Pembuka — Basmalah dan Syahadat" — after navigation its card
         // title is displayed (and possibly also listed in the drawer).
         composeRule.waitUntil(timeoutMillis = 10_000L) {
-            composeRule.onAllNodesWithText("Hadhoroh", substring = true)
+            composeRule.onAllNodesWithText("Basmalah", substring = true)
                 .fetchSemanticsNodes().isNotEmpty()
         }
-        composeRule.onAllNodesWithText("Hadhoroh", substring = true)[0]
+        composeRule.onAllNodesWithText("Basmalah", substring = true)[0]
             .assertIsDisplayed()
     }
 }

@@ -17,7 +17,7 @@ const STORAGE_KEY = "tahlil-mode";
 
 /**
  * Mode bacaan Tahlil: "ringkas" (default — standar Tahlil & Doa Arwah
- * Indonesia, 14 seksi) atau "lengkap" (32 seksi, kitab tahlil malam Jumat).
+ * Indonesia, 16 seksi) atau "lengkap" (32 seksi, kitab tahlil malam Jumat).
  * Pilihan dipersist di localStorage sehingga user kembali ke mode terakhir.
  */
 export function TahlilModeProvider({ children }: { children: React.ReactNode }) {

@@ -14,7 +14,7 @@ type CtaButton = {
 
 const modeCtas: Record<TahlilMode, CtaButton[]> = {
   ringkas: [
-    { href: "#rk-tawassul-nabi", label: "Mulai", variant: "primary" },
+    { href: "#rk-pembuka", label: "Mulai", variant: "primary" },
     { href: "#rk-tahlil-wirid", label: "Tahlil", variant: "secondary" },
     { href: "#rk-doa-penutup", label: "Doa", variant: "secondary" },
   ],
@@ -28,12 +28,12 @@ const modeCtas: Record<TahlilMode, CtaButton[]> = {
 
 const modeDescriptions: Record<TahlilMode, string> = {
   ringkas:
-    "Rangkaian ringkas tahlil dan doa arwah sesuai standar Tahlil & Doa Arwah Indonesia — tawassul, surat-surat pilihan, tahlil & wirid, hingga doa penutup.",
+    "Rangkaian ringkas tahlil dan doa arwah — tawassul, surat-surat pilihan, tahlil & wirid, hingga doa penutup.",
   lengkap: heroInfo.description,
 };
 
 const modeMeta: Record<TahlilMode, string> = {
-  ringkas: "14 bagian — Tahlil & Doa Arwah (NU Online / MUI)",
+  ringkas: "16 bagian — Tahlil & Doa Arwah",
   lengkap: "32 bagian — Kitab Tahlil Lengkap Malam Jumat",
 };
 

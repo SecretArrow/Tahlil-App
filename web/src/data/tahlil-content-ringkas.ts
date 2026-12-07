@@ -1,8 +1,8 @@
 /**
  * Tahlil Ringkas — versi ringkas sesuai standar Tahlil & Doa Arwah Indonesia.
  *
- * Struktur mengikuti "Tahlil Ringkas" NU Online (quran.nu.or.id/tahlil):
- *   4 tawassul (masing-masing ditutup Al-Fatihah) → Al-Ikhlas ×3 → Al-Falaq
+ * Struktur: Pembuka (basmalah & syahadat) → Istighfar → 4 tawassul
+ *   (masing-masing ditutup Al-Fatihah) → Al-Ikhlas ×3 → Al-Falaq
  *   → An-Nas (masing-masing ditutup lafal "Lâ ilâha illallâhu wallâhu akbar")
  *   → Al-Fatihah → Al-Baqarah 1–5 → Al-Baqarah 163 → Ayat Kursi
  *   → Tahlil & Wirid → Doa Tahlil → Penutup (Taqabbalallahu).
@@ -84,8 +84,8 @@ const sholawatHabibikaBarik: ContentBlock = {
  *     ahlil-qubûri, bapak/ibu, kakek/nenek, slot nama arwah (rûhi ___),
  *     dan majelis yang berkumpul.
  * Penyebutan nama arwah (rûhi ___) tetap dimasukkan agar konsisten
- * dengan versi lengkap dan standar MUI — nama arwah disebut di dua
- * tempat: Tawassul Arwah Khusus (section 4) dan di sini pada doa.
+ * dengan versi lengkap — nama arwah disebut di dua tempat: Tawassul
+ * Arwah Khusus (seksi 6) dan di sini pada doa.
  */
 const doaTaqabbalBlock: ContentBlock = {
   arabic:
@@ -108,7 +108,7 @@ const doaTawassulArwahBlock: ContentBlock = {
     "Tsumma ilâ arwâhi jamî'i ahlil-qubûri minal-muslimîna wal-muslimâti wal-mu'minîna wal-mu'minâti min masyâriqil-ardhi ilâ maghâribihâ barrihâ wa bahrihâ, khusûshan ilâ âbâ'inâ wa ummahâtinâ wa ajdâdinâ wa jaddâtinâ, wa khusûshan ilâ rûhi ______, wa rûhi ______, wa rûhi ______, wa khusûshan ilâ man ijtama'nâ hâhunâ bisababihi wa li ajlih",
   translation:
     "Kemudian kepada arwah semua ahli kubur dari kaum Muslimin dan Muslimat, Mukminin dan Mukminat, dari timur bumi sampai baratnya, di darat maupun di laut, khususnya bapak-bapak kami, ibu-ibu kami, kakek-kakek dan nenek-nenek kami, khususnya kepada roh ______, dan roh ______, dan roh ______ (sebutkan nama arwah yang dituju pada bagian ______), dan khususnya kepada orang yang menjadi sebab kami berkumpul di sini dan untuk keperluannya.",
-  note: "Sebutkan nama arwah yang dituju pada bagian ______ (dapat diisi hingga tiga arwah). Nama arwah juga disebut pada Tawassul Arwah Khusus (section 4). Sesuai standar Tahlil & Doa Arwah (MUI & NU Online).",
+  note: "Sebutkan nama arwah yang dituju pada bagian ______ (dapat diisi hingga tiga arwah). Nama arwah juga disebut pada Tawassul Arwah Khusus.",
 };
 
 /** Doa "Rabbanâ arinâl-haqqa..." versi NU Online (gabungan 3 permintaan). */
@@ -130,73 +130,79 @@ const doaSubhanaRabbikaBlock: ContentBlock = {
 };
 
 /* ------------------------------------------------------------------ */
-/* Rangkaian Tahlil Ringkas — 14 seksi                                  */
+/* Rangkaian Tahlil Ringkas — 16 seksi                                  */
 /* ------------------------------------------------------------------ */
 
 export const tahlilSectionsRingkas: Section[] = [
-  // 1. Tawassul Hadhoroh Pertama — Nabi Muhammad ﷺ
-  reuse("tawassul-nabi", { id: "rk-tawassul-nabi", number: 1 }),
+  // 1. Pembuka — Basmalah dan Syahadat (identik versi lengkap)
+  reuse("pembuka-basmalah-syahadat", { id: "rk-pembuka", number: 1 }),
 
-  // 2. Tawassul Kedua — para nabi, wali, Syekh Abdul Qadir Al-Jailani
-  reuse("tawassul-kedua", { id: "rk-tawassul-kedua", number: 2 }),
+  // 2. Istighfar (identik versi lengkap)
+  reuse("istighfar", { id: "rk-istighfar", number: 2 }),
 
-  // 3. Tawassul Ketiga — semua ahli kubur
-  reuse("tawassul-ahli-kubur", { id: "rk-tawassul-ahli-kubur", number: 3 }),
+  // 3. Tawassul Hadhoroh Pertama — Nabi Muhammad ﷺ
+  reuse("tawassul-nabi", { id: "rk-tawassul-nabi", number: 3 }),
 
-  // 4. Tawassul Arwah Khusus — sebutkan nama arwah yang dituju
+  // 4. Tawassul Kedua — para nabi, wali, Syekh Abdul Qadir Al-Jailani
+  reuse("tawassul-kedua", { id: "rk-tawassul-kedua", number: 4 }),
+
+  // 5. Tawassul Ketiga — semua ahli kubur
+  reuse("tawassul-ahli-kubur", { id: "rk-tawassul-ahli-kubur", number: 5 }),
+
+  // 6. Tawassul Arwah Khusus — sebutkan nama arwah yang dituju
   reuse("tawassul-khusus-arwah", {
     id: "rk-tawassul-arwah",
-    number: 4,
+    number: 6,
     title: "Tawassul Arwah Khusus",
     subtitle: "Kepada arwah yang dikirimi tahlil (sebutkan nama)",
   }),
 
-  // 5. Al-Ikhlas ×3 + lafal transisi
+  // 7. Al-Ikhlas ×3 + lafal transisi
   {
     id: "rk-surah-al-ikhlas",
-    number: 5,
+    number: 7,
     title: "Surah Al-Ikhlas",
     subtitle: "Surat ke-112, dibaca 3×",
     type: "surah",
     blocks: [blockOf("surah-al-ikhlas", 0), transisiBlockWithNote],
   },
 
-  // 6. Al-Falaq + lafal transisi
+  // 8. Al-Falaq + lafal transisi
   {
     id: "rk-surah-al-falaq",
-    number: 6,
+    number: 8,
     title: "Surah Al-Falaq",
     subtitle: "Surat ke-113 — berlindung dari kejahatan makhluk",
     type: "surah",
     blocks: [blockOf("surah-al-falaq", 0), transisiBlock],
   },
 
-  // 7. An-Nas + lafal transisi
+  // 9. An-Nas + lafal transisi
   {
     id: "rk-surah-an-nas",
-    number: 7,
+    number: 9,
     title: "Surah An-Nas",
     subtitle: "Surat ke-114 — berlindung dari bisikan setan",
     type: "surah",
     blocks: [blockOf("surah-an-nas", 0), transisiBlock],
   },
 
-  // 8. Al-Fatihah — dibaca berjamaah
-  reuse("surah-al-fatihah", { id: "rk-surah-al-fatihah", number: 8 }),
+  // 10. Al-Fatihah — dibaca berjamaah
+  reuse("surah-al-fatihah", { id: "rk-surah-al-fatihah", number: 10 }),
 
-  // 9. Al-Baqarah 1–5
-  reuse("al-baqarah-1-5", { id: "rk-al-baqarah-1-5", number: 9 }),
+  // 11. Al-Baqarah 1–5
+  reuse("al-baqarah-1-5", { id: "rk-al-baqarah-1-5", number: 11 }),
 
-  // 10. Al-Baqarah 163
-  reuse("al-baqarah-163", { id: "rk-al-baqarah-163", number: 10 }),
+  // 12. Al-Baqarah 163
+  reuse("al-baqarah-163", { id: "rk-al-baqarah-163", number: 12 }),
 
-  // 11. Ayat Kursi
-  reuse("ayat-kursi", { id: "rk-ayat-kursi", number: 11 }),
+  // 13. Ayat Kursi
+  reuse("ayat-kursi", { id: "rk-ayat-kursi", number: 13 }),
 
-  // 12. Tahlil & Wirid — urutan standar NU Online
+  // 14. Tahlil & Wirid
   {
     id: "rk-tahlil-wirid",
-    number: 12,
+    number: 14,
     title: "Tahlil dan Wirid",
     subtitle: "Istighfar, afdhaludz dzikr, tahlil 100×, tasbih, dan sholawat",
     type: "tahlil",
@@ -221,10 +227,10 @@ export const tahlilSectionsRingkas: Section[] = [
     ],
   },
 
-  // 13. Doa Tahlil — pembuka doa, penyampaian pahala, ampunan, penutup
+  // 15. Doa Tahlil — pembuka doa, penyampaian pahala, ampunan, penutup
   {
     id: "rk-doa-penutup",
-    number: 13,
+    number: 15,
     title: "Doa Tahlil",
     subtitle: "Pembuka doa, penyampaian pahala, ampunan ahli kubur, dan penutup",
     type: "doa",
@@ -245,10 +251,10 @@ export const tahlilSectionsRingkas: Section[] = [
     ],
   },
 
-  // 14. Penutup — Taqabbalallahu minnâ wa minkum
+  // 16. Penutup — Taqabbalallahu minnâ wa minkum
   reuse("salam-penutup", {
     id: "rk-penutup",
-    number: 14,
+    number: 16,
     title: "Penutup — Taqabbalallahu",
     subtitle: "Doa mengakhiri majelis tahlil",
   }),

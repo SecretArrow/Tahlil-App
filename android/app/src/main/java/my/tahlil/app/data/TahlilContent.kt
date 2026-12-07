@@ -42,9 +42,9 @@ data class Section(
 
 /**
  * Mode bacaan Tahlil:
- *  - [Ringkas] — 14 seksi sesuai standar "Tahlil & Doa Arwah" Indonesia
- *    (NU Online / MUI): 4 tawassul, surat-surat pilihan, tahlil & wirid,
- *    doa tahlil, penutup. DEFAULT — sesuai versi web.
+ *  - [Ringkas] — 16 seksi: pembuka (basmalah & syahadat), istighfar,
+ *    4 tawassul, surat-surat pilihan, tahlil & wirid, doa tahlil, penutup.
+ *    DEFAULT — sesuai versi web.
  *  - [Lengkap] — 32 seksi Kitab Tahlil Lengkap (Malam Jumat).
  *
  * Pilihan dipersist di DataStore sehingga user kembali ke mode terakhir
@@ -54,7 +54,7 @@ enum class TahlilMode(val storageKey: String, val label: String, val meta: Strin
     Ringkas(
         storageKey = "ringkas",
         label = "Ringkas",
-        meta = "14 bagian — Tahlil & Doa Arwah (NU Online / MUI)",
+        meta = "16 bagian — Tahlil & Doa Arwah",
     ),
     Lengkap(
         storageKey = "lengkap",
@@ -84,8 +84,7 @@ object HeroInfo {
  *
  *  - [sections]        — Tahlil Lengkap (Malam Jumat), 32 seksi, sourced
  *    from Kitab Tahlil Lengkap. Mirrors `src/data/tahlil-content.ts`.
- *  - [sectionsRingkas] — Tahlil Ringkas (standar Tahlil & Doa Arwah
- *    Indonesia — NU Online / MUI), 14 seksi. Mirrors
+ *  - [sectionsRingkas] — Tahlil Ringkas, 16 seksi. Mirrors
  *    `src/data/tahlil-content-ringkas.ts`. Blok yang teksnya identik
  *    dengan versi lengkap dipakai ulang lewat [sectionById]/[blockOf]
  *    sehingga perbaikan teks di satu tempat otomatis berlaku di kedua
@@ -240,7 +239,7 @@ Section(
                 arabic = "ثُمَّ إِلَى جَمِيْعِ أَهْلِ الْقُبُوْرِ مِمَّنْ ذُكِرَتْ أَسْمَاؤُهُ فِيْ هٰذِهِ الرِّسَالَةِ، حَضْرَةِ رُوْحِ ______، وَحَضْرَةِ رُوْحِ ______، وَحَضْرَةِ رُوْحِ ______، رَحِمَهُمُ اللّٰهُ وَغَفَرَهُمْ، الْفَاتِحَةُ",
                 transliteration = "Tsumma ilâ jamî'i ahlil-qubûri mimman dzukirat asmâ'uhu fî hâdzihir-risâlah, hadhrati rûhi ______, wa hadhrati rûhi ______, wa hadhrati rûhi ______, rahimahumullâhu wa ghafarahum, al-Fâtihah",
                 translation = "Kemudian kepada semua ahli kubur yang namanya disebut dalam risalah ini: kepada roh ______, dan roh ______, dan roh ______ (sebutkan nama arwah yang dituju). Semoga Allah merahmati dan mengampuni mereka. Al-Fatihah…",
-                note = "Sebutkan nama arwah yang dituju pada bagian ______ (dapat diisi hingga tiga arwah). Rumus standar Tahlil & Doa Arwah (MUI & NU Online).",
+                note = "Sebutkan nama arwah yang dituju pada bagian ______ (dapat diisi hingga tiga arwah).",
         )
     ),
 ),
@@ -706,7 +705,7 @@ Section(
                 arabic = "اَللّٰهُمَّ صَلِّ عَلَى سَيِّدِنَا مُحَمَّدٍ وَعَلَى اٰلِ سَيِّدِنَا مُحَمَّدٍ",
                 transliteration = "Allâhumma shalli 'alâ sayyidinâ Muhammadin wa 'alâ âli sayyidinâ Muhammadin",
                 translation = "Ya Allah, limpahkanlah rahmat kepada junjungan kami Nabi Muhammad dan kepada keluarga junjungan kami Nabi Muhammad.",
-                note = "Penutup pembuka doa sebelum masuk doa tahlil (standar MUI & NU Online).",
+                note = "Penutup pembuka doa sebelum masuk doa tahlil.",
         )
     ),
 ),
@@ -776,7 +775,7 @@ Section(
                 arabic = "رَبَّنَا أَرِنَا الْحَقَّ حَقًّا وَارْزُقْنَا اتِّبَاعَهُ، وَأَرِنَا الْبَاطِلَ بَاطِلًا وَارْزُقْنَا اجْتِنَابَهُ",
                 transliteration = "Rabbanâ arinâl-haqqa haqqan warzuqnat-tibâ'ah, wa arinâl-bâthila bâthilan warzuqnaj-tinâbah",
                 translation = "Ya Tuhan kami, tunjukkanlah kami kebenaran dengan jelas dan anugerahkanlah kemampuan untuk mengikutinya; tunjukkanlah kami yang batil dengan jelas dan anugerahkanlah kemampuan untuk menjauhinya.",
-                note = "Doa penutup tahlil (standar MUI & NU Online), dilanjutkan Subhâna rabbika + Al-Fatihah.",
+                note = "Doa penutup tahlil, dilanjutkan Subhâna rabbika + Al-Fatihah.",
         ),
         ContentBlock(
                 arabic = "سُبْحٰنَ رَبِّكَ رَبِّ الْعِزَّةِ عَمَّا يَصِفُوْنَ، وَسَلَامٌ عَلَى الْمُرْسَلِيْنَ، وَالْحَمْدُ لِلّٰهِ رَبِّ الْعٰلَمِيْنَ، اَلْفَاتِحَةُ",
@@ -874,8 +873,8 @@ private val sholawatHabibikaBarik = ContentBlock(
  *     ahlil-qubûri, bapak/ibu, kakek/nenek, slot nama arwah (rûhi ___),
  *     dan majelis yang berkumpul.
  * Penyebutan nama arwah (rûhi ___) tetap dimasukkan agar konsisten
- * dengan versi lengkap dan standar MUI — nama arwah disebut di dua
- * tempat: Tawassul Arwah Khusus (seksi 4) dan di sini pada doa.
+ * dengan versi lengkap — nama arwah disebut di dua tempat: Tawassul
+ * Arwah Khusus (seksi 6) dan di sini pada doa.
  */
 private val doaTaqabbalBlock = ContentBlock(
     arabic = "اَللّٰهُمَّ تَقَبَّلْ وَأَوْصِلْ ثَوَابَ مَا قَرَأْنَاهُ مِنَ الْقُرْآنِ الْعَظِيْمِ وَمَا هَلَّلْنَا وَمَا سَبَّحْنَا وَمَا اسْتَغْفَرْنَا وَمَا صَلَّيْنَا عَلَى سَيِّدِنَا مُحَمَّدٍ صَلَّى اللّٰهُ عَلَيْهِ وَسَلِّمَ هَدِيَّةً وَاصِلَةً وَرَحْمَةً نَازِلَةً وَبَرَكَةً شَامِلَةً إِلَى حَضْرَةِ حَبِيْبِنَا وَشَفِيْعِنَا وَقُرَّةِ أَعْيُنِنَا سَيِّدِنَا وَمَوْلَانَا مُحَمَّدٍ صَلَّى اللّٰهُ عَلَيْهِ وَسَلِّمَ، وَإِلَى جَمِيْعِ إِخْوَانِهِ مِنَ الْأَنْبِيَاءِ وَالْمُرْسَلِيْنَ وَالْأَوْلِيَاءِ وَالشُّهَدَاءِ وَالصَّالِحِيْنَ وَالصَّحَابَةِ وَالتَّابِعِيْنَ وَالْعُلَمَاءِ الْعَامِلِيْنَ وَالْمُصَنِّفِيْنَ الْمُخْلِصِيْنَ وَجَمِيْعِ الْمُجَاهِدِيْنَ فِيْ سَبِيْلِ اللّٰهِ رَبِّ الْعٰلَمِيْنَ وَالْمَلَائِكَةِ الْمُقَرَّبِيْنَ، خُصُوْصًا إِلَى سَيِّدِنَا الشَّيْخِ عَبْدِ الْقَادِرِ الْجِيْلَانِيْ رَضِيَ اللّٰهُ عَنْهُ",
@@ -892,7 +891,7 @@ private val doaTawassulArwahBlock = ContentBlock(
     arabic = "ثُمَّ إِلَى أَرْوَاحِ جَمِيْعِ أَهْلِ الْقُبُوْرِ مِنَ الْمُسْلِمِيْنَ وَالْمُسْلِمَاتِ وَالْمُؤْمِنِيْنَ وَالْمُؤْمِنَاتِ مِنْ مَشَارِقِ الْأَرْضِ إِلَى مَغَارِبِهَا بَرِّهَا وَبَحْرِهَا، خُصُوْصًا إِلَى اٰبَائِنَا وَأُمَّهَاتِنَا وَأَجْدَادِنَا وَجَدَّاتِنَا، وَخُصُوْصًا إِلَى رُوْحِ ______، وَرُوْحِ ______، وَرُوْحِ ______، وَخُصُوْصًا إِلَى مَنِ اجْتَمَعْنَا هٰهُنَا بِسَبَبِهِ وَلِأَجْلِهِ",
     transliteration = "Tsumma ilâ arwâhi jamî'i ahlil-qubûri minal-muslimîna wal-muslimâti wal-mu'minîna wal-mu'minâti min masyâriqil-ardhi ilâ maghâribihâ barrihâ wa bahrihâ, khusûshan ilâ âbâ'inâ wa ummahâtinâ wa ajdâdinâ wa jaddâtinâ, wa khusûshan ilâ rûhi ______, wa rûhi ______, wa rûhi ______, wa khusûshan ilâ man ijtama'nâ hâhunâ bisababihi wa li ajlih",
     translation = "Kemudian kepada arwah semua ahli kubur dari kaum Muslimin dan Muslimat, Mukminin dan Mukminat, dari timur bumi sampai baratnya, di darat maupun di laut, khususnya bapak-bapak kami, ibu-ibu kami, kakek-kakek dan nenek-nenek kami, khususnya kepada roh ______, dan roh ______, dan roh ______ (sebutkan nama arwah yang dituju pada bagian ______), dan khususnya kepada orang yang menjadi sebab kami berkumpul di sini dan untuk keperluannya.",
-    note = "Sebutkan nama arwah yang dituju pada bagian ______ (dapat diisi hingga tiga arwah). Nama arwah juga disebut pada Tawassul Arwah Khusus (seksi 4). Sesuai standar Tahlil & Doa Arwah (MUI & NU Online).",
+    note = "Sebutkan nama arwah yang dituju pada bagian ______ (dapat diisi hingga tiga arwah). Nama arwah juga disebut pada Tawassul Arwah Khusus.",
 )
 
 /** Doa "Rabbanâ arinâl-haqqa..." versi NU Online (gabungan 3 permintaan). */
@@ -910,90 +909,100 @@ private val doaSubhanaRabbikaBlock = ContentBlock(
 )
 
 /* ------------------------------------------------------------------ */
-/* Rangkaian Tahlil Ringkas — 14 seksi                                  */
+/* Rangkaian Tahlil Ringkas — 16 seksi                                  */
 /* ------------------------------------------------------------------ */
 
 private fun buildSectionsRingkas(): List<Section> = listOf(
 
 // 1 ──────────────────────────────────────────────────────────────────
-reuse("tawassul-nabi") {
-    it.copy(id = "rk-tawassul-nabi", number = 1)
+reuse("pembuka-basmalah-syahadat") {
+    it.copy(id = "rk-pembuka", number = 1)
 },
 
 // 2 ──────────────────────────────────────────────────────────────────
-reuse("tawassul-kedua") {
-    it.copy(id = "rk-tawassul-kedua", number = 2)
+reuse("istighfar") {
+    it.copy(id = "rk-istighfar", number = 2)
 },
 
 // 3 ──────────────────────────────────────────────────────────────────
-reuse("tawassul-ahli-kubur") {
-    it.copy(id = "rk-tawassul-ahli-kubur", number = 3)
+reuse("tawassul-nabi") {
+    it.copy(id = "rk-tawassul-nabi", number = 3)
 },
 
 // 4 ──────────────────────────────────────────────────────────────────
+reuse("tawassul-kedua") {
+    it.copy(id = "rk-tawassul-kedua", number = 4)
+},
+
+// 5 ──────────────────────────────────────────────────────────────────
+reuse("tawassul-ahli-kubur") {
+    it.copy(id = "rk-tawassul-ahli-kubur", number = 5)
+},
+
+// 6 ──────────────────────────────────────────────────────────────────
 reuse("tawassul-khusus-arwah") {
     it.copy(
         id = "rk-tawassul-arwah",
-        number = 4,
+        number = 6,
         title = "Tawassul Arwah Khusus",
         subtitle = "Kepada arwah yang dikirimi tahlil (sebutkan nama)",
     )
 },
 
-// 5 ──────────────────────────────────────────────────────────────────
+// 7 ──────────────────────────────────────────────────────────────────
 Section(
     id = "rk-surah-al-ikhlas",
-    number = 5,
+    number = 7,
     title = "Surah Al-Ikhlas",
     subtitle = "Surat ke-112, dibaca 3×",
     type = SectionType.Surah,
     blocks = listOf(blockOf("surah-al-ikhlas", 0), transisiBlockWithNote),
 ),
 
-// 6 ──────────────────────────────────────────────────────────────────
+// 8 ──────────────────────────────────────────────────────────────────
 Section(
     id = "rk-surah-al-falaq",
-    number = 6,
+    number = 8,
     title = "Surah Al-Falaq",
     subtitle = "Surat ke-113 — berlindung dari kejahatan makhluk",
     type = SectionType.Surah,
     blocks = listOf(blockOf("surah-al-falaq", 0), transisiBlock),
 ),
 
-// 7 ──────────────────────────────────────────────────────────────────
+// 9 ──────────────────────────────────────────────────────────────────
 Section(
     id = "rk-surah-an-nas",
-    number = 7,
+    number = 9,
     title = "Surah An-Nas",
     subtitle = "Surat ke-114 — berlindung dari bisikan setan",
     type = SectionType.Surah,
     blocks = listOf(blockOf("surah-an-nas", 0), transisiBlock),
 ),
 
-// 8 ──────────────────────────────────────────────────────────────────
-reuse("surah-al-fatihah") {
-    it.copy(id = "rk-surah-al-fatihah", number = 8)
-},
-
-// 9 ──────────────────────────────────────────────────────────────────
-reuse("al-baqarah-1-5") {
-    it.copy(id = "rk-al-baqarah-1-5", number = 9)
-},
-
 // 10 ─────────────────────────────────────────────────────────────────
-reuse("al-baqarah-163") {
-    it.copy(id = "rk-al-baqarah-163", number = 10)
+reuse("surah-al-fatihah") {
+    it.copy(id = "rk-surah-al-fatihah", number = 10)
 },
 
 // 11 ─────────────────────────────────────────────────────────────────
-reuse("ayat-kursi") {
-    it.copy(id = "rk-ayat-kursi", number = 11)
+reuse("al-baqarah-1-5") {
+    it.copy(id = "rk-al-baqarah-1-5", number = 11)
 },
 
 // 12 ─────────────────────────────────────────────────────────────────
+reuse("al-baqarah-163") {
+    it.copy(id = "rk-al-baqarah-163", number = 12)
+},
+
+// 13 ─────────────────────────────────────────────────────────────────
+reuse("ayat-kursi") {
+    it.copy(id = "rk-ayat-kursi", number = 13)
+},
+
+// 14 ─────────────────────────────────────────────────────────────────
 Section(
     id = "rk-tahlil-wirid",
-    number = 12,
+    number = 14,
     title = "Tahlil dan Wirid",
     subtitle = "Istighfar, afdhaludz dzikr, tahlil 100×, tasbih, dan sholawat",
     type = SectionType.Tahlil,
@@ -1018,10 +1027,10 @@ Section(
     ),
 ),
 
-// 13 ─────────────────────────────────────────────────────────────────
+// 15 ─────────────────────────────────────────────────────────────────
 Section(
     id = "rk-doa-penutup",
-    number = 13,
+    number = 15,
     title = "Doa Tahlil",
     subtitle = "Pembuka doa, penyampaian pahala, ampunan ahli kubur, dan penutup",
     type = SectionType.Doa,
@@ -1042,11 +1051,11 @@ Section(
     ),
 ),
 
-// 14 ─────────────────────────────────────────────────────────────────
+// 16 ─────────────────────────────────────────────────────────────────
 reuse("salam-penutup") {
     it.copy(
         id = "rk-penutup",
-        number = 14,
+        number = 16,
         title = "Penutup — Taqabbalallahu",
         subtitle = "Doa mengakhiri majelis tahlil",
     )

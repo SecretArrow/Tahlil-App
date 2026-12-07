@@ -87,7 +87,7 @@ private data class CtaButton(
 
 /** Per-mode CTA buttons — mirror `modeCtas` di web `hero.tsx`. */
 private val CtaButtonsRingkas = listOf(
-    CtaButton("rk-tawassul-nabi", "Mulai", primary = true),
+    CtaButton("rk-pembuka", "Mulai", primary = true),
     CtaButton("rk-tahlil-wirid", "Tahlil", primary = false),
     CtaButton("rk-doa-penutup", "Doa", primary = false),
 )
@@ -102,7 +102,7 @@ private val CtaButtonsLengkap = listOf(
 /** Per-mode hero description — mirror `modeDescriptions` di web. */
 private val modeDescriptions = mapOf(
     TahlilMode.Ringkas to
-        "Rangkaian ringkas tahlil dan doa arwah sesuai standar Tahlil & Doa Arwah Indonesia — tawassul, surat-surat pilihan, tahlil & wirid, hingga doa penutup.",
+        "Rangkaian ringkas tahlil dan doa arwah — tawassul, surat-surat pilihan, tahlil & wirid, hingga doa penutup.",
     TahlilMode.Lengkap to HeroInfo.description,
 )
 

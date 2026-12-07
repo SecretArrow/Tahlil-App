@@ -81,7 +81,7 @@ const jakarta = Plus_Jakarta_Sans({
 export const metadata: Metadata = {
   title: "Tahlil — Tahlil Ringkas & Lengkap Malam Jumat",
   description:
-    "Web Tahlil dengan dua mode: Ringkas (14 bagian, standar Tahlil & Doa Arwah Indonesia — tawassul, surat-surat pilihan, tahlil & wirid, doa) dan Lengkap (32 bagian kitab tahlil malam Jumat). Teks Arab, latin, dan terjemahan; mendukung mode gelap/terang, responsif PC & Android.",
+    "Web Tahlil dengan dua mode: Ringkas (16 bagian — pembuka, istighfar, tawassul, surat-surat pilihan, tahlil & wirid, doa) dan Lengkap (32 bagian kitab tahlil malam Jumat). Teks Arab, latin, dan terjemahan; mendukung mode gelap/terang, responsif PC & Android.",
   keywords: [
     "Tahlil",
     "Tahlil Lengkap",
@@ -99,18 +99,18 @@ export const metadata: Metadata = {
   ],
   authors: [{ name: "Tahlil" }],
   icons: {
-    // Favicon lokal — tidak ada lagi request ke CDN luar (z-cdn.chatglm.cn).
-    // SVG untuk browser modern, PNG sebagai fallback + Apple touch icon.
+    // Favicon lokal — foto buku Tahlil (latar transparan), tanpa request
+    // ke CDN luar. PNG saja — logo bitmap, tidak perlu versi SVG.
     icon: [
-      { url: "/icon.svg", type: "image/svg+xml" },
       { url: "/icon-192.png", sizes: "192x192", type: "image/png" },
+      { url: "/icon-512.png", sizes: "512x512", type: "image/png" },
     ],
     apple: [{ url: "/apple-icon.png" }],
   },
   openGraph: {
     title: "Tahlil — Tahlil Ringkas & Lengkap Malam Jumat",
     description:
-      "Dua mode bacaan: Ringkas (14 bagian, standar NU Online/MUI) dan Lengkap (32 bagian) untuk mendoakan para arwah kaum muslimin.",
+      "Dua mode bacaan: Ringkas (16 bagian) dan Lengkap (32 bagian) untuk mendoakan para arwah kaum muslimin.",
     type: "website",
   },
 };
