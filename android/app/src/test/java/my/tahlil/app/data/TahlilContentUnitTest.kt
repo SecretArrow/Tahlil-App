@@ -304,7 +304,7 @@ class TahlilContentUnitTest {
     }
 
     // ---------------------------------------------------------------------
-    // Tahlil Ringkas (mode ringkas — 14 seksi, mirror web ringkas file)
+    // Tahlil Ringkas (mode ringkas — 16 seksi, mirror web ringkas file)
     // ---------------------------------------------------------------------
 
     @Test
@@ -316,22 +316,34 @@ class TahlilContentUnitTest {
     }
 
     @Test
-    fun ringkas_hasFourteenSections() {
-        assertEquals(14, TahlilContent.sectionsRingkas.size)
+    fun ringkas_hasSixteenSections() {
+        assertEquals(16, TahlilContent.sectionsRingkas.size)
     }
 
     @Test
-    fun ringkas_firstSection_isTawassulNabi() {
+    fun ringkas_firstSection_isPembukaBasmalah() {
         val first = TahlilContent.sectionsRingkas.first()
-        assertEquals("rk-tawassul-nabi", first.id)
+        assertEquals("rk-pembuka", first.id)
         assertEquals(1, first.number)
+        assertTrue(
+            "Ringkas first section should be Pembuka — Basmalah dan Syahadat",
+            first.title.contains("Basmalah"),
+        )
+    }
+
+    @Test
+    fun ringkas_secondSection_isIstighfar() {
+        val second = TahlilContent.sectionsRingkas[1]
+        assertEquals("rk-istighfar", second.id)
+        assertEquals(2, second.number)
+        assertEquals("Istighfar", second.title)
     }
 
     @Test
     fun ringkas_lastSection_isPenutupTaqabbalallahu() {
         val last = TahlilContent.sectionsRingkas.last()
         assertEquals("rk-penutup", last.id)
-        assertEquals(14, last.number)
+        assertEquals(16, last.number)
         assertTrue(
             "Ringkas penutup title should mention Taqabbalallahu",
             last.title.contains("Taqabbalallahu"),
@@ -339,7 +351,7 @@ class TahlilContentUnitTest {
     }
 
     @Test
-    fun ringkasNumbers_areSequential1to14() {
+    fun ringkasNumbers_areSequential1to16() {
         TahlilContent.sectionsRingkas.forEachIndexed { idx, s ->
             assertEquals(
                 "Ringkas section at index $idx (${s.id}) should have number ${idx + 1}",
@@ -467,7 +479,7 @@ class TahlilContentUnitTest {
 
     @Test
     fun sectionsFor_returnsCorrectListPerMode() {
-        assertEquals(14, TahlilContent.sectionsFor(TahlilMode.Ringkas).size)
+        assertEquals(16, TahlilContent.sectionsFor(TahlilMode.Ringkas).size)
         assertEquals(32, TahlilContent.sectionsFor(TahlilMode.Lengkap).size)
         assertEquals(TahlilContent.sectionsRingkas, TahlilContent.sectionsFor(TahlilMode.Ringkas))
         assertEquals(TahlilContent.sections, TahlilContent.sectionsFor(TahlilMode.Lengkap))
@@ -487,9 +499,9 @@ class TahlilContentUnitTest {
         // Ringkas-only id resolves via byId (searches both lists).
         val ringkas = TahlilContent.byId("rk-tahlil-wirid")
         assertNotNull(ringkas)
-        assertEquals(12, ringkas!!.number)
+        assertEquals(14, ringkas!!.number)
         // Mode-scoped indexOf resolves within the correct list.
-        assertEquals(11, TahlilContent.indexOf("rk-tahlil-wirid", TahlilMode.Ringkas))
+        assertEquals(13, TahlilContent.indexOf("rk-tahlil-wirid", TahlilMode.Ringkas))
         assertEquals(-1, TahlilContent.indexOf("rk-tahlil-wirid", TahlilMode.Lengkap))
         // Tahlil Lengkap: section number 22 → index 21 (0-based).
         assertEquals(21, TahlilContent.indexOf("tahlil-la-ilaha-illallah", TahlilMode.Lengkap))
