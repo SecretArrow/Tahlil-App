@@ -196,6 +196,12 @@ export const tahlilSections: Section[] = [
           'Dengan menyebut nama Allah Yang Maha Pengasih lagi Maha Penyayang. Katakanlah, "Aku berlindung kepada Tuhan yang menguasai subuh, dari kejahatan makhluk yang Dia ciptakan, dan dari kejahatan malam apabila telah gelap gulita, dan dari kejahatan perempuan-perempuan penyihir yang meniup pada buhul-buhul, dan dari kejahatan orang yang dengki apabila dia dengki."',
         note: "Al-Falaq (Surat ke-113)",
       },
+      {
+        arabic: "لَا إِلٰهَ إِلَّا اللّٰهُ وَاللّٰهُ أَكْبَرُ وَلِلّٰهِ الْحَمْدُ",
+        transliteration: "Lâ ilâha illallâhu wallâhu akbar wa lillâhil-hamd",
+        translation:
+          "Tiada Tuhan selain Allah, Allah Maha Besar, dan hanya bagi Allah segala puji.",
+      },
     ],
   },
 
@@ -214,6 +220,12 @@ export const tahlilSections: Section[] = [
         translation:
           'Dengan menyebut nama Allah Yang Maha Pengasih lagi Maha Penyayang. Katakanlah, "Aku berlindung kepada Tuhan manusia, Raja manusia, Sembahan manusia, dari kejahatan bisikan setan yang bersembunyi, yang membisikkan kejahatan ke dalam dada manusia, dari golongan jin dan manusia."',
         note: "An-Nas (Surat ke-114)",
+      },
+      {
+        arabic: "لَا إِلٰهَ إِلَّا اللّٰهُ وَاللّٰهُ أَكْبَرُ وَلِلّٰهِ الْحَمْدُ",
+        transliteration: "Lâ ilâha illallâhu wallâhu akbar wa lillâhil-hamd",
+        translation:
+          "Tiada Tuhan selain Allah, Allah Maha Besar, dan hanya bagi Allah segala puji.",
       },
     ],
   },

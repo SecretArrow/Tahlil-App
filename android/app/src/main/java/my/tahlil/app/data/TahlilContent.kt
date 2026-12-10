@@ -297,6 +297,11 @@ Section(
                 transliteration = "Bismillâhir-rahmânir-rahîm. Qul a'ûdzu bi rabbil-falaq. Min syarri mâ khalaq. Wa min syarri ghâsiqin idzâ waqab. Wa min syarrin-naffâtsâti fil-'uqad. Wa min syarri hâsidin idzâ hasad",
                 translation = "Dengan menyebut nama Allah Yang Maha Pengasih lagi Maha Penyayang. Katakanlah, \"Aku berlindung kepada Tuhan yang menguasai subuh, dari kejahatan makhluk yang Dia ciptakan, dan dari kejahatan malam apabila telah gelap gulita, dan dari kejahatan perempuan-perempuan penyihir yang meniup pada buhul-buhul, dan dari kejahatan orang yang dengki apabila dia dengki.\"",
                 note = "Al-Falaq (Surat ke-113)",
+        ),
+        ContentBlock(
+                arabic = "لَا إِلٰهَ إِلَّا اللّٰهُ وَاللّٰهُ أَكْبَرُ وَلِلّٰهِ الْحَمْدُ",
+                transliteration = "Lâ ilâha illallâhu wallâhu akbar wa lillâhil-hamd",
+                translation = "Tiada Tuhan selain Allah, Allah Maha Besar, dan hanya bagi Allah segala puji.",
         )
     ),
 ),
@@ -314,6 +319,11 @@ Section(
                 transliteration = "Bismillâhir-rahmânir-rahîm. Qul a'ûdzu bi rabbin-nâs. Malikin-nâs. Ilâhin-nâs. Min syarril-waswâsil-khannâs. Alladzî yuwaswisu fî shudûrin-nâs. Minal-jinnati wan-nâs",
                 translation = "Dengan menyebut nama Allah Yang Maha Pengasih lagi Maha Penyayang. Katakanlah, \"Aku berlindung kepada Tuhan manusia, Raja manusia, Sembahan manusia, dari kejahatan bisikan setan yang bersembunyi, yang membisikkan kejahatan ke dalam dada manusia, dari golongan jin dan manusia.\"",
                 note = "An-Nas (Surat ke-114)",
+        ),
+        ContentBlock(
+                arabic = "لَا إِلٰهَ إِلَّا اللّٰهُ وَاللّٰهُ أَكْبَرُ وَلِلّٰهِ الْحَمْدُ",
+                transliteration = "Lâ ilâha illallâhu wallâhu akbar wa lillâhil-hamd",
+                translation = "Tiada Tuhan selain Allah, Allah Maha Besar, dan hanya bagi Allah segala puji.",
         )
     ),
 ),
