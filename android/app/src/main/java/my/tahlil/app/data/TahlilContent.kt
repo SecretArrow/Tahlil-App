@@ -880,8 +880,9 @@ private val sholawatHabibikaBarik = ContentBlock(
  *     para nabi, wali, sahabat, ulama, ..., ditutup khususan kepada
  *     Syekh Abdul Qadir Al-Jilani.
  *  2. `doaTawassulArwahBlock` — tawassul kepada arwah (block terpisah):
- *     ahlil-qubûri, bapak/ibu, kakek/nenek, slot nama arwah (rûhi ___),
- *     dan majelis yang berkumpul.
+ *     slot nama arwah (rûhi ___) disebut DULU — sesuai urutan versi
+ *     lengkap — lalu ahlil-qubûri, bapak/ibu, kakek/nenek, dan majelis
+ *     yang berkumpul.
  * Penyebutan nama arwah (rûhi ___) tetap dimasukkan agar konsisten
  * dengan versi lengkap — nama arwah disebut di dua tempat: Tawassul
  * Arwah Khusus (seksi 6) dan di sini pada doa.
@@ -894,13 +895,14 @@ private val doaTaqabbalBlock = ContentBlock(
 
 /**
  * Tawassul kepada arwah — block terpisah dari doa taqabbal agar mudah
- * dibedakan: ahlil-qubûri, bapak/ibu, kakek/nenek, slot nama arwah
- * (rûhi ___), dan majelis yang berkumpul.
+ * dibedakan. Urutan mengikuti versi lengkap: slot nama arwah (rûhi ___)
+ * disebut DULU, baru ahlil-qubûri, bapak/ibu, kakek/nenek, dan terakhir
+ * majelis yang berkumpul.
  */
 private val doaTawassulArwahBlock = ContentBlock(
-    arabic = "ثُمَّ إِلَى أَرْوَاحِ جَمِيْعِ أَهْلِ الْقُبُوْرِ مِنَ الْمُسْلِمِيْنَ وَالْمُسْلِمَاتِ وَالْمُؤْمِنِيْنَ وَالْمُؤْمِنَاتِ مِنْ مَشَارِقِ الْأَرْضِ إِلَى مَغَارِبِهَا بَرِّهَا وَبَحْرِهَا، خُصُوْصًا إِلَى اٰبَائِنَا وَأُمَّهَاتِنَا وَأَجْدَادِنَا وَجَدَّاتِنَا، وَخُصُوْصًا إِلَى رُوْحِ ______، وَرُوْحِ ______، وَرُوْحِ ______، وَخُصُوْصًا إِلَى مَنِ اجْتَمَعْنَا هٰهُنَا بِسَبَبِهِ وَلِأَجْلِهِ",
-    transliteration = "Tsumma ilâ arwâhi jamî'i ahlil-qubûri minal-muslimîna wal-muslimâti wal-mu'minîna wal-mu'minâti min masyâriqil-ardhi ilâ maghâribihâ barrihâ wa bahrihâ, khusûshan ilâ âbâ'inâ wa ummahâtinâ wa ajdâdinâ wa jaddâtinâ, wa khusûshan ilâ rûhi ______, wa rûhi ______, wa rûhi ______, wa khusûshan ilâ man ijtama'nâ hâhunâ bisababihi wa li ajlih",
-    translation = "Kemudian kepada arwah semua ahli kubur dari kaum Muslimin dan Muslimat, Mukminin dan Mukminat, dari timur bumi sampai baratnya, di darat maupun di laut, khususnya bapak-bapak kami, ibu-ibu kami, kakek-kakek dan nenek-nenek kami, khususnya kepada roh ______, dan roh ______, dan roh ______ (sebutkan nama arwah yang dituju pada bagian ______), dan khususnya kepada orang yang menjadi sebab kami berkumpul di sini dan untuk keperluannya.",
+    arabic = "ثُمَّ خُصُوْصًا إِلَى رُوْحِ ______، وَرُوْحِ ______، وَرُوْحِ ______، وَإِلَى أَرْوَاحِ جَمِيْعِ أَهْلِ الْقُبُوْرِ مِنَ الْمُسْلِمِيْنَ وَالْمُسْلِمَاتِ وَالْمُؤْمِنِيْنَ وَالْمُؤْمِنَاتِ مِنْ مَشَارِقِ الْأَرْضِ إِلَى مَغَارِبِهَا بَرِّهَا وَبَحْرِهَا، خُصُوْصًا إِلَى اٰبَائِنَا وَأُمَّهَاتِنَا وَأَجْدَادِنَا وَجَدَّاتِنَا، وَخُصُوْصًا إِلَى مَنِ اجْتَمَعْنَا هٰهُنَا بِسَبَبِهِ وَلِأَجْلِهِ",
+    transliteration = "Tsumma khusûshan ilâ rûhi ______, wa rûhi ______, wa rûhi ______, wa ilâ arwâhi jamî'i ahlil-qubûri minal-muslimîna wal-muslimâti wal-mu'minîna wal-mu'minâti min masyâriqil-ardhi ilâ maghâribihâ barrihâ wa bahrihâ, khusûshan ilâ âbâ'inâ wa ummahâtinâ wa ajdâdinâ wa jaddâtinâ, wa khusûshan ilâ man ijtama'nâ hâhunâ bisababihi wa li ajlih",
+    translation = "Kemudian khususnya kepada roh ______, dan roh ______, dan roh ______ (sebutkan nama arwah yang dituju pada bagian ______), dan kepada arwah semua ahli kubur dari kaum Muslimin dan Muslimat, Mukminin dan Mukminat, dari timur bumi sampai baratnya, di darat maupun di laut, khususnya bapak-bapak kami, ibu-ibu kami, kakek-kakek dan nenek-nenek kami, dan khususnya kepada orang yang menjadi sebab kami berkumpul di sini dan untuk keperluannya.",
     note = "Sebutkan nama arwah yang dituju pada bagian ______ (dapat diisi hingga tiga arwah). Nama arwah juga disebut pada Tawassul Arwah Khusus.",
 )
 
@@ -1050,7 +1052,8 @@ Section(
         blockOf("doa-tahlil-pembuka-doa", 1),
         // Allâhumma taqabbal ... (versi NU Online) — block 1: penyampaian pahala bacaan
         doaTaqabbalBlock,
-        // Tsumma ilâ arwâhi ... — block 2: tawassul arwah (terpisah agar mudah dibedakan)
+        // Tsumma khusûshan ilâ rûhi ... — block 2: tawassul arwah
+        // (nama arwah disebut dulu, sesuai urutan versi lengkap)
         doaTawassulArwahBlock,
         // Allâhummaghfir lahum warhamhum ... (ampunan ahli kubur)
         blockOf("doa-tahlil-ampunan-ahli-kubur", 0),

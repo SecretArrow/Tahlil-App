@@ -417,7 +417,9 @@ class TahlilContentUnitTest {
         // Since the block split, the doa consists of two blocks: (1) the
         // "Allâhumma taqabbal..." block ending at Syekh Abdul Qadir
         // Al-Jilani, and (2) the separate tawassul-arwah block starting
-        // with "Tsumma ilâ arwâhi" — the ruh slots live in block 2.
+        // with "Tsumma khusûshan ilâ rûhi" — the ruh slots live in block 2
+        // and come FIRST (mirroring the lengkap order), followed by the
+        // general ahlil-qubûri tawassul.
         val doa = TahlilContent.byId("rk-doa-penutup")
         assertNotNull(doa)
         val taqabbal = doa!!.blocks.first { it.transliteration.startsWith("Allâhumma taqabbal") }
@@ -425,11 +427,16 @@ class TahlilContentUnitTest {
             "Doa taqabbal (ringkas) block 1 must end at Syekh Abdul Qadir Al-Jilani",
             taqabbal.transliteration.trimEnd().endsWith("'Abdil-Qâdir al-Jîlânî radhiyallâhu 'anhu"),
         )
-        // The ruh slots live in the separate tawassul-arwah block.
-        val arwah = doa.blocks.first { it.transliteration.startsWith("Tsumma ilâ arwâhi") }
+        // The ruh slots live in the separate tawassul-arwah block and are
+        // mentioned FIRST — reversed to match the lengkap order.
+        val arwah = doa.blocks.first { it.transliteration.startsWith("Tsumma khusûshan ilâ rûhi") }
         val translit = arwah.transliteration
         assertTrue(
-            "Tawassul arwah (ringkas) must contain 'khusûshan ilâ rûhi ___' placeholders",
+            "Tawassul arwah (ringkas) must OPEN with the ruh names",
+            translit.startsWith("Tsumma khusûshan ilâ rûhi _"),
+        )
+        assertTrue(
+            "Tawassul arwah (ringkas) must contain 'khusûshan ilâ rûhi _' placeholders",
             translit.contains("khusûshan ilâ rûhi _"),
         )
         assertEquals(3, Regex("rûhi _+").findAll(translit).count())
