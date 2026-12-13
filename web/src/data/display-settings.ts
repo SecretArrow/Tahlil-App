@@ -86,7 +86,50 @@ export type DisplayToggles = {
    * setting is turned off & on again, or on the next page load).
    */
   tasbihCounter: boolean;
+  /**
+   * Where the tasbih counter buttons sit (per user request: "mau di kiri,
+   * tengah atau kanan atau sesuai di dekat kalimat yang diulang"):
+   *  - "left"   → di kiri bawah blok bacaan.
+   *  - "center" → di tengah bawah blok bacaan.
+   *  - "right"  → di kanan bawah blok bacaan (penempatan awal — default).
+   *  - "near"   → menempel pada kalimat Arab yang diulang: tepat di bawah
+   *               kotak teks Arab (di atas transliterasi/terjemahan),
+   *               sejajar ujung kalimat RTL tempat lencana "×N" berada.
+   */
+  tasbihPosition: TasbihPosition;
 };
+
+/** Positions offered for the tasbih counter button (see `tasbihPosition`). */
+export type TasbihPosition = "left" | "center" | "right" | "near";
+
+/** UI metadata for the position picker in the settings panel. */
+export const TASBIH_POSITIONS: ReadonlyArray<{
+  value: TasbihPosition;
+  label: string;
+  description: string;
+}> = [
+  {
+    value: "left",
+    label: "Kiri",
+    description: "Tombol tasbih di kiri bawah tiap blok bacaan.",
+  },
+  {
+    value: "center",
+    label: "Tengah",
+    description: "Tombol tasbih di tengah bawah tiap blok bacaan.",
+  },
+  {
+    value: "right",
+    label: "Kanan",
+    description: "Tombol tasbih di kanan bawah tiap blok bacaan (bawaan).",
+  },
+  {
+    value: "near",
+    label: "Dekat Kalimat",
+    description:
+      "Tombol tasbih tepat di bawah kalimat Arab yang diulang, sejajar tanda ×N — di atas transliterasi & terjemahan.",
+  },
+];
 
 export const AUTO_SCROLL_SPEED_MIN = 0.1;
 export const AUTO_SCROLL_SPEED_MAX = 25;
@@ -107,4 +150,5 @@ export const defaultDisplayToggles: DisplayToggles = {
   autoScrollSpeed: 3,
   autoScrollSectionPauseSec: 0,
   tasbihCounter: true,
+  tasbihPosition: "right",
 };

@@ -14,6 +14,10 @@ import {
   WrapText,
   Highlighter,
   Hash,
+  AlignLeft,
+  AlignCenter,
+  AlignRight,
+  Quote,
   ArrowDownToLine,
   FastForward,
   Pause,
@@ -24,6 +28,8 @@ import {
   AUTO_SCROLL_SPEED_MAX,
   AUTO_SCROLL_SPEED_MIN,
   AUTO_SCROLL_SPEED_STEP,
+  TASBIH_POSITIONS,
+  TasbihPosition,
 } from "@/data/display-settings";
 import { ArabicText } from "@/components/arabic-text";
 import { TajwidLegend } from "@/components/tajwid-legend";
@@ -113,7 +119,8 @@ function ToggleRow({
 }
 
 export function DisplaySettingsPanel({ open, onClose }: Props) {
-  const { toggles, setToggle, setNumber, setAutoScrollMode, reset } = useDisplaySettings();
+  const { toggles, setToggle, setNumber, setAutoScrollMode, setTasbihPosition, reset } =
+    useDisplaySettings();
 
   return (
     <AnimatePresence>
@@ -190,6 +197,66 @@ export function DisplaySettingsPanel({ open, onClose }: Props) {
                 inactiveLabel="Sembunyi"
                 onToggle={() => setToggle("tasbihCounter", !toggles.tasbihCounter)}
               />
+
+              {/* Posisi Tombol Tasbih — muncul tepat di bawah sakelarnya,
+                  hanya saat tombol tasbih diaktifkan (mengikuti pola Gulir
+                  Otomatis: sub-pengaturan disembunyikan saat fitur mati). */}
+              {toggles.tasbihCounter && (
+                <div className="rounded-2xl border border-border bg-muted/30 p-3">
+                  <p className="text-xs font-semibold text-foreground">Posisi Tombol Tasbih</p>
+                  <p className="mt-0.5 text-[11px] leading-snug text-muted-foreground">
+                    Pilih di mana tombol penghitung diletakkan di tiap blok bacaan.
+                  </p>
+                  <div className="mt-2 grid grid-cols-2 gap-2">
+                    {TASBIH_POSITIONS.map(
+                      ({
+                        value,
+                        label,
+                        description,
+                      }: {
+                        value: TasbihPosition;
+                        label: string;
+                        description: string;
+                      }) => {
+                        const isActive = toggles.tasbihPosition === value;
+                        const Icon =
+                          value === "left"
+                            ? AlignLeft
+                            : value === "center"
+                              ? AlignCenter
+                              : value === "right"
+                                ? AlignRight
+                                : Quote;
+                        return (
+                          <button
+                            key={value}
+                            type="button"
+                            onClick={() => setTasbihPosition(value)}
+                            aria-pressed={isActive}
+                            className={`flex flex-col items-start gap-0.5 rounded-xl border p-2 text-left transition-all ${
+                              isActive
+                                ? "border-primary bg-primary/5"
+                                : "border-border hover:bg-accent"
+                            }`}
+                          >
+                            <span
+                              className={`flex items-center gap-1.5 text-xs font-semibold ${
+                                isActive ? "text-primary" : "text-foreground"
+                              }`}
+                            >
+                              <Icon className="h-3.5 w-3.5" aria-hidden="true" />
+                              {label}
+                            </span>
+                            <span className="text-[11px] leading-snug text-muted-foreground">
+                              {description}
+                            </span>
+                          </button>
+                        );
+                      },
+                    )}
+                  </div>
+                </div>
+              )}
               <ToggleRow
                 label="Koma pada Teks Arab"
                 description="Tambahkan koma (،) pada teks Arab mengikuti tanda koma di terjemahan — misalnya pada shalawat, daftar ahli kubur, dan doa. Ayat Al-Qur'an tidak diubah."

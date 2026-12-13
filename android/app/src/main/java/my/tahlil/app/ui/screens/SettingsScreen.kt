@@ -48,6 +48,7 @@ import my.tahlil.app.data.ArabicStyleMode
 import my.tahlil.app.data.ArabicStyleSettings
 import my.tahlil.app.data.AutoScrollMode
 import my.tahlil.app.data.DisplayToggles
+import my.tahlil.app.data.TasbihPosition
 import my.tahlil.app.data.ThemeMode
 import my.tahlil.app.ui.theme.fontFamily
 import my.tahlil.app.ui.components.ArabicText
@@ -354,6 +355,44 @@ private fun LazyListScope.togglesSection(
                 checked = toggles.tasbihCounter,
                 onCheckedChange = { v -> onChange(toggles.copy(tasbihCounter = v)) },
             )
+
+            // Posisi Tombol Tasbih — muncul tepat di bawah sakelarnya,
+            // hanya saat tombol tasbih diaktifkan (mengikuti pola Gulir
+            // Otomatis: sub-pengaturan disembunyikan saat fitur mati).
+            if (toggles.tasbihCounter) {
+                Column(modifier = Modifier.fillMaxWidth().padding(vertical = 8.dp)) {
+                    Text(
+                        text = "Posisi Tombol Tasbih",
+                        style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.Medium),
+                        color = MaterialTheme.colorScheme.onSurface,
+                    )
+                    Text(
+                        text = "Kiri/Tengah/Kanan: tombol di bawah blok bacaan. " +
+                            "Dekat Kalimat: tepat di bawah kalimat Arab yang diulang, sejajar tanda ×N.",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier.padding(top = 2.dp, bottom = 8.dp),
+                    )
+                    // Dua baris × dua chip — biar tidak melimpah di layar sempit
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        SettingsChip(TasbihPosition.Left.label, toggles.tasbihPosition == TasbihPosition.Left) {
+                            onChange(toggles.copy(tasbihPosition = TasbihPosition.Left))
+                        }
+                        SettingsChip(TasbihPosition.Center.label, toggles.tasbihPosition == TasbihPosition.Center) {
+                            onChange(toggles.copy(tasbihPosition = TasbihPosition.Center))
+                        }
+                    }
+                    Spacer(Modifier.height(8.dp))
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        SettingsChip(TasbihPosition.Right.label, toggles.tasbihPosition == TasbihPosition.Right) {
+                            onChange(toggles.copy(tasbihPosition = TasbihPosition.Right))
+                        }
+                        SettingsChip(TasbihPosition.Near.label, toggles.tasbihPosition == TasbihPosition.Near) {
+                            onChange(toggles.copy(tasbihPosition = TasbihPosition.Near))
+                        }
+                    }
+                }
+            }
         }
     }
 }
@@ -368,16 +407,16 @@ private fun LazyListScope.themeSection(
                 modifier = Modifier.fillMaxWidth().padding(vertical = 8.dp),
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
             ) {
-                ThemeChip("Sistem", themeMode == ThemeMode.System) { onChange(ThemeMode.System) }
-                ThemeChip("Terang", themeMode == ThemeMode.Light) { onChange(ThemeMode.Light) }
-                ThemeChip("Gelap", themeMode == ThemeMode.Dark) { onChange(ThemeMode.Dark) }
+                SettingsChip("Sistem", themeMode == ThemeMode.System) { onChange(ThemeMode.System) }
+                SettingsChip("Terang", themeMode == ThemeMode.Light) { onChange(ThemeMode.Light) }
+                SettingsChip("Gelap", themeMode == ThemeMode.Dark) { onChange(ThemeMode.Dark) }
             }
         }
     }
 }
 
 @Composable
-private fun ThemeChip(label: String, selected: Boolean, onClick: () -> Unit) {
+private fun SettingsChip(label: String, selected: Boolean, onClick: () -> Unit) {
     FilterChip(
         selected = selected,
         onClick = onClick,

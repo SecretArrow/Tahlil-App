@@ -54,6 +54,7 @@ class SettingsRepository(private val context: Context) {
     private val KEY_TAJWID = booleanPreferencesKey("display_tajwid")
     private val KEY_WAQAF_COLOR = booleanPreferencesKey("display_waqaf_color")
     private val KEY_TASBIH_COUNTER = booleanPreferencesKey("display_tasbih_counter")
+    private val KEY_TASBIH_POSITION = stringPreferencesKey("tasbih_position")
     private val KEY_KEEP_SCREEN_ON = booleanPreferencesKey("display_keep_screen_on")
 
     // --- Auto scroll -------------------------------------------------------
@@ -107,6 +108,7 @@ class SettingsRepository(private val context: Context) {
             tajwid = p[KEY_TAJWID] ?: false,
             waqafColor = p[KEY_WAQAF_COLOR] ?: false,
             tasbihCounter = p[KEY_TASBIH_COUNTER] ?: true,
+            tasbihPosition = TasbihPosition.fromStorageKey(p[KEY_TASBIH_POSITION]),
             keepScreenOn = p[KEY_KEEP_SCREEN_ON] ?: false,
             autoScrollEnabled = p[KEY_AUTO_SCROLL_ENABLED]
                 ?: DisplayToggles.Default.autoScrollEnabled,
@@ -210,6 +212,7 @@ class SettingsRepository(private val context: Context) {
             p[KEY_TAJWID] = toggles.tajwid
             p[KEY_WAQAF_COLOR] = toggles.waqafColor
             p[KEY_TASBIH_COUNTER] = toggles.tasbihCounter
+            p[KEY_TASBIH_POSITION] = toggles.tasbihPosition.storageKey
             p[KEY_KEEP_SCREEN_ON] = toggles.keepScreenOn
             p[KEY_AUTO_SCROLL_ENABLED] = toggles.autoScrollEnabled
             p[KEY_AUTO_SCROLL_MODE] = toggles.autoScrollMode.storageKey

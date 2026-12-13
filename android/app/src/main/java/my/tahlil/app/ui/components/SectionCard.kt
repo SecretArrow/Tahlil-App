@@ -30,6 +30,7 @@ import my.tahlil.app.data.ContentBlock
 import my.tahlil.app.data.DisplayToggles
 import my.tahlil.app.data.Section
 import my.tahlil.app.data.SectionType
+import my.tahlil.app.data.TasbihPosition
 
 /** Accent colors per section type — mirrors the web's `typeConfig`. */
 private fun SectionType.accentColors(): Pair<Color, Color> = when (this) {
@@ -142,6 +143,10 @@ private fun BlockItem(
     modifier: Modifier = Modifier,
 ) {
     val allHidden = !toggles.arabic && !toggles.transliteration && !toggles.translation
+    // `?: 1` membuat target non-null sehingga bisa langsung dipakai — nilai
+    // ≤1 (termasuk null → 1) tidak pernah menampilkan tombol tasbih.
+    val tasbihTarget = block.repeat ?: 1
+    val showTasbih = toggles.tasbihCounter && tasbihTarget > 1
     Column(modifier = modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(12.dp)) {
 
         // --- Arabic verse ------------------------------------------------
@@ -172,6 +177,23 @@ private fun BlockItem(
                     suffix = if (block.repeat != null && block.repeat > 1) {
                         { RepeatBadge(count = block.repeat) }
                     } else null,
+                )
+            }
+        }
+
+        // --- Tombol Tasbih mode "Dekat Kalimat" -------------------------
+        // Menempel pada kalimat Arab yang diulang: tepat di bawah kotak
+        // teks Arab (sebelum transliterasi), sejajar ujung kalimat RTL
+        // tempat lencana ×N berada.
+        if (showTasbih && toggles.tasbihPosition == TasbihPosition.Near) {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.Start,
+            ) {
+                TasbihCounter(
+                    target = tasbihTarget,
+                    enabled = toggles.tasbihCounter,
+                    alignment = Alignment.Start,
                 )
             }
         }
@@ -241,19 +263,28 @@ private fun BlockItem(
             }
         }
 
-        // --- Tombol Tasbih (penghitung bacaan berulang) ------------------
-        // Muncul di bawah blok yang dibaca berulang (repeat > 1: ×3, ×7,
-        // ×33, ×100). Ketuk = hitung, tahan 3 dtk = reset, tahan 5 dtk =
-        // sembunyikan. Bisa dimatikan dari Pengaturan.
-        val tasbihTarget = block.repeat
-        if (toggles.tasbihCounter && tasbihTarget != null && tasbihTarget > 1) {
+        // --- Tombol Tasbih mode Kiri / Tengah / Kanan --------------------
+        // Di bawah blok bacaan, mengikuti pengaturan posisi. Ketuk =
+        // hitung, tahan 3 dtk = reset, tahan 5 dtk = sembunyikan.
+        // (Mode "Dekat Kalimat" sudah dirender di atas, tepat setelah
+        // kotak teks Arab.)
+        if (showTasbih && toggles.tasbihPosition != TasbihPosition.Near) {
             Row(
                 modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.End,
+                horizontalArrangement = when (toggles.tasbihPosition) {
+                    TasbihPosition.Left -> Arrangement.Start
+                    TasbihPosition.Center -> Arrangement.Center
+                    else -> Arrangement.End
+                },
             ) {
                 TasbihCounter(
                     target = tasbihTarget,
                     enabled = toggles.tasbihCounter,
+                    alignment = when (toggles.tasbihPosition) {
+                        TasbihPosition.Left -> Alignment.Start
+                        TasbihPosition.Center -> Alignment.Center
+                        else -> Alignment.End
+                    },
                 )
             }
         }

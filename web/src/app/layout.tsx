@@ -222,6 +222,13 @@ function parseDisplayToggles(raw: string | null): DisplayToggles {
           ? p.autoScrollSectionPauseSec
           : defaultDisplayToggles.autoScrollSectionPauseSec,
       tasbihCounter: typeof p.tasbihCounter === "boolean" ? p.tasbihCounter : true,
+      tasbihPosition:
+        p.tasbihPosition === "left" ||
+        p.tasbihPosition === "center" ||
+        p.tasbihPosition === "right" ||
+        p.tasbihPosition === "near"
+          ? p.tasbihPosition
+          : defaultDisplayToggles.tasbihPosition,
     };
   } catch {
     return defaultDisplayToggles;

@@ -151,6 +151,19 @@ export function SectionCard({ section }: { section: Section }) {
                   </div>
                 )}
 
+                {/* Tombol Tasbih — mode "Dekat Kalimat": menempel pada
+                    kalimat Arab yang diulang, tepat di bawah kotak teks
+                    Arab (sebelum transliterasi), sejajar ujung kalimat
+                    RTL tempat lencana ×N berada. */}
+                {toggles.tasbihCounter &&
+                  block.repeat != null &&
+                  block.repeat > 1 &&
+                  toggles.tasbihPosition === "near" && (
+                    <div className="flex justify-start">
+                      <TasbihCounter key={`${section.id}-${i}`} target={block.repeat} />
+                    </div>
+                  )}
+
                 {/* Transliteration */}
                 {toggles.transliteration && (
                   <div className="px-1">
@@ -184,14 +197,27 @@ export function SectionCard({ section }: { section: Section }) {
                   </div>
                 )}
 
-                {/* Tombol Tasbih — penghitung mengambang untuk bacaan
-                    berulang (×3, ×7, ×33, ×100). Ketuk = hitung,
-                    tahan 3 dtk = reset, tahan 5 dtk = sembunyikan. */}
-                {toggles.tasbihCounter && block.repeat != null && block.repeat > 1 && (
-                  <div className="flex justify-end">
-                    <TasbihCounter key={`${section.id}-${i}`} target={block.repeat} />
-                  </div>
-                )}
+                {/* Tombol Tasbih — mode Kiri / Tengah / Kanan: di bawah
+                    blok bacaan, mengikuti pengaturan posisi. Ketuk = hitung,
+                    tahan 3 dtk = reset, tahan 5 dtk = sembunyikan.
+                    (Mode "Dekat Kalimat" dirender di atas, sebelum
+                    transliterasi.) */}
+                {toggles.tasbihCounter &&
+                  block.repeat != null &&
+                  block.repeat > 1 &&
+                  toggles.tasbihPosition !== "near" && (
+                    <div
+                      className={`flex ${
+                        toggles.tasbihPosition === "left"
+                          ? "justify-start"
+                          : toggles.tasbihPosition === "center"
+                            ? "justify-center"
+                            : "justify-end"
+                      }`}
+                    >
+                      <TasbihCounter key={`${section.id}-${i}`} target={block.repeat} />
+                    </div>
+                  )}
               </motion.div>
             ))}
           </div>

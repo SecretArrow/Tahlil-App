@@ -5,6 +5,7 @@ import androidx.test.platform.app.InstrumentationRegistry
 import my.tahlil.app.data.AutoScrollMode
 import my.tahlil.app.data.DisplayToggles
 import my.tahlil.app.data.SettingsRepository
+import my.tahlil.app.data.TasbihPosition
 import my.tahlil.app.data.ThemeMode
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
@@ -48,6 +49,7 @@ class SettingsRepositoryTest {
                     repo.displayToggles.first().copy(
                         keepScreenOn = false,
                         tasbihCounter = true,
+                        tasbihPosition = TasbihPosition.Right,
                         autoScrollEnabled = false,
                         autoScrollMode = AutoScrollMode.Continuous,
                         autoScrollSpeed = DisplayToggles.Default.autoScrollSpeed,
@@ -71,6 +73,7 @@ class SettingsRepositoryTest {
         assertEquals(false, toggles.colorizeArabic)
         assertEquals(false, toggles.keepScreenOn)
         assertEquals(true, toggles.tasbihCounter)
+        assertEquals(TasbihPosition.Right, toggles.tasbihPosition)
     }
 
     @Test
@@ -96,6 +99,28 @@ class SettingsRepositoryTest {
         // Kembalikan ke default agar tes lain tidak terpengaruh.
         repo.updateDisplayToggles(repo.displayToggles.first().copy(tasbihCounter = true))
         assertEquals(true, repo.displayToggles.first().tasbihCounter)
+    }
+
+    @Test
+    fun updatingTasbihPositionPersists() = runBlocking {
+        // Ganti posisi ke "Dekat Kalimat" dan pastikan tersimpan.
+        repo.updateDisplayToggles(repo.displayToggles.first().copy(tasbihPosition = TasbihPosition.Near))
+        assertEquals(TasbihPosition.Near, repo.displayToggles.first().tasbihPosition)
+
+        // Ganti ke Kiri, lalu Kembali ke default (Kanan) agar tes lain
+        // tidak terpengaruh.
+        repo.updateDisplayToggles(repo.displayToggles.first().copy(tasbihPosition = TasbihPosition.Left))
+        assertEquals(TasbihPosition.Left, repo.displayToggles.first().tasbihPosition)
+        repo.updateDisplayToggles(repo.displayToggles.first().copy(tasbihPosition = TasbihPosition.Right))
+        assertEquals(TasbihPosition.Right, repo.displayToggles.first().tasbihPosition)
+    }
+
+    @Test
+    fun invalidTasbihPositionStorageKeyFallsBackToRight() = runBlocking {
+        // Nilai key tak dikenal (mis. dari versi lama/nilai liar) harus
+        // jatuh kembali ke default Kanan.
+        assertEquals(TasbihPosition.Right, TasbihPosition.fromStorageKey("bogus"))
+        assertEquals(TasbihPosition.Right, TasbihPosition.fromStorageKey(null))
     }
 
     @Test

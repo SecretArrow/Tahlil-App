@@ -5,9 +5,19 @@ import {
   AUTO_SCROLL_SPEED_MAX,
   AUTO_SCROLL_SPEED_MIN,
   DisplayToggles,
+  TasbihPosition,
   defaultDisplayToggles,
 } from "@/data/display-settings";
 import { COOKIE_KEYS, getCookie, setCookie } from "@/lib/cookies/client";
+
+/** All valid tasbih position values — used to validate the stored cookie. */
+const TASBIH_POSITION_VALUES: readonly string[] = ["left", "center", "right", "near"];
+
+function parseTasbihPosition(raw: unknown): TasbihPosition {
+  return typeof raw === "string" && TASBIH_POSITION_VALUES.includes(raw)
+    ? (raw as TasbihPosition)
+    : defaultDisplayToggles.tasbihPosition;
+}
 
 type Ctx = {
   toggles: DisplayToggles;
@@ -19,6 +29,8 @@ type Ctx = {
   ) => void;
   /** Update the auto-scroll mode (continuous / block). */
   setAutoScrollMode: (mode: "continuous" | "block") => void;
+  /** Update where the tasbih counter buttons sit (left/center/right/near). */
+  setTasbihPosition: (position: TasbihPosition) => void;
   setAll: (next: DisplayToggles) => void;
   reset: () => void;
 };
@@ -58,6 +70,7 @@ function parseStored(raw: string | null): DisplayToggles {
           ? parsed.autoScrollSectionPauseSec
           : defaultDisplayToggles.autoScrollSectionPauseSec,
       tasbihCounter: typeof parsed.tasbihCounter === "boolean" ? parsed.tasbihCounter : true,
+      tasbihPosition: parseTasbihPosition(parsed.tasbihPosition),
     };
   } catch {
     return defaultDisplayToggles;
@@ -105,6 +118,7 @@ export function DisplaySettingsProvider({
       setToggle: (key, val) => update({ ...toggles, [key]: val } as DisplayToggles),
       setNumber: (key, val) => update({ ...toggles, [key]: val } as DisplayToggles),
       setAutoScrollMode: (mode) => update({ ...toggles, autoScrollMode: mode }),
+      setTasbihPosition: (position) => update({ ...toggles, tasbihPosition: position }),
       setAll: (next) => update(next),
       reset: () => update(defaultDisplayToggles),
     }),

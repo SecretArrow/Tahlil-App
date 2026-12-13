@@ -50,6 +50,10 @@ private const val HIDE_HOLD_MS = 5000L
  *  - Tahan ±3 detik → reset hitungan ke 0.
  *  - Tahan ±5 detik → tombol menghilang.
  *
+ * [alignment] mengatur sisi perataan internal (pil + teks petunjuk)
+ * mengikuti posisi tempat tombol ditempatkan — dipakai SectionCard
+ * untuk mode Kiri/Tengah/Kanan/"Dekat Kalimat".
+ *
  * Tombol yang disembunyikan muncul kembali setelah pengaturan "Tombol
  * Tasbih" dimatikan lalu dinyalakan kembali (parameter [enabled] dipakai
  * sebagai input rememberSaveable — pergantian nilainya me-reset state),
@@ -62,6 +66,7 @@ private const val HIDE_HOLD_MS = 5000L
 fun TasbihCounter(
     target: Int,
     enabled: Boolean = true,
+    alignment: Alignment.Horizontal = Alignment.End,
     modifier: Modifier = Modifier,
 ) {
     // enabled sebagai input rememberSaveable: saat pengaturan dimatikan
@@ -86,7 +91,7 @@ fun TasbihCounter(
     val pillBorder = if (done) accent.copy(alpha = 0.60f) else accent.copy(alpha = 0.30f)
     val pillText = if (done) MaterialTheme.colorScheme.onPrimary else accent
 
-    Column(modifier = modifier, horizontalAlignment = Alignment.End) {
+    Column(modifier = modifier, horizontalAlignment = alignment) {
         Box(
             modifier = Modifier
                 // Shadow diletakkan SEBELUM clip/background — urutan yang

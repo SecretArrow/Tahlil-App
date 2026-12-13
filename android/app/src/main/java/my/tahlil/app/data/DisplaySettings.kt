@@ -18,6 +18,30 @@ enum class AutoScrollMode(val storageKey: String, val label: String) {
 }
 
 /**
+ * Position of the tasbih counter buttons (per user request: "mau di kiri,
+ * tengah atau kanan atau sesuai di dekat kalimat yang diulang").
+ * Mirrors the web's `tasbihPosition`:
+ *  - [Left]   → di kiri bawah blok bacaan.
+ *  - [Center] → di tengah bawah blok bacaan.
+ *  - [Right]  → di kanan bawah blok bacaan (penempatan awal — default).
+ *  - [Near]   → menempel pada kalimat Arab yang diulang: tepat di bawah
+ *               kotak teks Arab (di atas transliterasi/terjemahan),
+ *               sejajar ujung kalimat RTL tempat lencana "×N" berada.
+ */
+@Serializable
+enum class TasbihPosition(val storageKey: String, val label: String) {
+    Left("left", "Kiri"),
+    Center("center", "Tengah"),
+    Right("right", "Kanan"),
+    Near("near", "Dekat Kalimat");
+
+    companion object {
+        fun fromStorageKey(key: String?): TasbihPosition =
+            values().firstOrNull { it.storageKey == key } ?: Right
+    }
+}
+
+/**
  * Display toggles for the prayer book.
  *
  * - arabic:           Show/hide the Arabic verse text.
@@ -59,6 +83,14 @@ enum class AutoScrollMode(val storageKey: String, val label: String) {
  *                     button (all buttons come back when the setting is
  *                     toggled off & on, or on the next app launch).
  *                     Mirrors the web's `tasbihCounter`.
+ * - tasbihPosition:   Where the tasbih counter buttons sit — Kiri/Tengah/
+ *                     Kanan below the whole reading block, or "Dekat
+ *                     Kalimat" hugging the repeated Arabic phrase itself
+ *                     (directly under the Arabic text box, above the
+ *                     transliteration, aligned with the "×N" badge).
+ *                     See [TasbihPosition]. Default [TasbihPosition.Right]
+ *                     (the original placement). Mirrors the web's
+ *                     `tasbihPosition`.
  * - keepScreenOn:     When true, the device screen stays awake while the app
  *                     is in the foreground (FLAG_KEEP_SCREEN_ON). Default
  *                     OFF so users don't drain their battery accidentally.
@@ -97,6 +129,7 @@ data class DisplayToggles(
     val tajwid: Boolean = false,
     val waqafColor: Boolean = false,
     val tasbihCounter: Boolean = true,
+    val tasbihPosition: TasbihPosition = TasbihPosition.Right,
     val keepScreenOn: Boolean = false,
     val autoScrollEnabled: Boolean = false,
     val autoScrollMode: AutoScrollMode = AutoScrollMode.Continuous,
