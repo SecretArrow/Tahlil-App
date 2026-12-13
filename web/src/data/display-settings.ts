@@ -77,6 +77,15 @@ export type DisplayToggles = {
    * Only meaningful in "continuous" mode.
    */
   autoScrollSectionPauseSec: number;
+  /**
+   * Master toggle for the tasbih (dhikr counter) buttons. When true
+   * (default), a small floating counter button is rendered under every
+   * reading block that is repeated a fixed number of times (repeat > 1:
+   * ×3, ×7, ×33, ×100). Tap increments the count 1..N; hold ~3s resets
+   * to 0; hold ~5s hides that button (all buttons come back when the
+   * setting is turned off & on again, or on the next page load).
+   */
+  tasbihCounter: boolean;
 };
 
 export const AUTO_SCROLL_SPEED_MIN = 0.1;
@@ -97,4 +106,5 @@ export const defaultDisplayToggles: DisplayToggles = {
   autoScrollMode: "continuous",
   autoScrollSpeed: 3,
   autoScrollSectionPauseSec: 0,
+  tasbihCounter: true,
 };

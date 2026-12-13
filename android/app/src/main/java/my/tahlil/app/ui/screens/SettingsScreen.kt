@@ -348,6 +348,12 @@ private fun LazyListScope.togglesSection(
                 checked = toggles.keepScreenOn,
                 onCheckedChange = { v -> onChange(toggles.copy(keepScreenOn = v)) },
             )
+            ToggleRow(
+                title = "Tombol Tasbih",
+                subtitle = "Tampilkan tombol penghitung mengambang pada bacaan berulang (×3, ×7, ×33, ×100). Ketuk untuk menghitung sampai target, tahan 3 detik untuk reset ke 0, tahan 5 detik untuk menyembunyikan tombol.",
+                checked = toggles.tasbihCounter,
+                onCheckedChange = { v -> onChange(toggles.copy(tasbihCounter = v)) },
+            )
         }
     }
 }

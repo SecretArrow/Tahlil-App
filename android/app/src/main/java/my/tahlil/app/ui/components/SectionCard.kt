@@ -240,6 +240,23 @@ private fun BlockItem(
                 )
             }
         }
+
+        // --- Tombol Tasbih (penghitung bacaan berulang) ------------------
+        // Muncul di bawah blok yang dibaca berulang (repeat > 1: ×3, ×7,
+        // ×33, ×100). Ketuk = hitung, tahan 3 dtk = reset, tahan 5 dtk =
+        // sembunyikan. Bisa dimatikan dari Pengaturan.
+        val tasbihTarget = block.repeat
+        if (toggles.tasbihCounter && tasbihTarget != null && tasbihTarget > 1) {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.End,
+            ) {
+                TasbihCounter(
+                    target = tasbihTarget,
+                    enabled = toggles.tasbihCounter,
+                )
+            }
+        }
     }
 }
 

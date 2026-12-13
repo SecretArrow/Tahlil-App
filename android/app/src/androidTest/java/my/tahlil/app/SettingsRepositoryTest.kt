@@ -47,6 +47,7 @@ class SettingsRepositoryTest {
                 repo.updateDisplayToggles(
                     repo.displayToggles.first().copy(
                         keepScreenOn = false,
+                        tasbihCounter = true,
                         autoScrollEnabled = false,
                         autoScrollMode = AutoScrollMode.Continuous,
                         autoScrollSpeed = DisplayToggles.Default.autoScrollSpeed,
@@ -69,6 +70,7 @@ class SettingsRepositoryTest {
         assertEquals(true, toggles.splitArabicLines)
         assertEquals(false, toggles.colorizeArabic)
         assertEquals(false, toggles.keepScreenOn)
+        assertEquals(true, toggles.tasbihCounter)
     }
 
     @Test
@@ -83,6 +85,17 @@ class SettingsRepositoryTest {
         repo.updateDisplayToggles(updated)
         val reloaded = repo.displayToggles.first()
         assertEquals(true, reloaded.keepScreenOn)
+    }
+
+    @Test
+    fun updatingTasbihTogglePersists() = runBlocking {
+        val updated = repo.displayToggles.first().copy(tasbihCounter = false)
+        repo.updateDisplayToggles(updated)
+        assertEquals(false, repo.displayToggles.first().tasbihCounter)
+
+        // Kembalikan ke default agar tes lain tidak terpengaruh.
+        repo.updateDisplayToggles(repo.displayToggles.first().copy(tasbihCounter = true))
+        assertEquals(true, repo.displayToggles.first().tasbihCounter)
     }
 
     @Test

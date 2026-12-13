@@ -51,6 +51,14 @@ enum class AutoScrollMode(val storageKey: String, val label: String) {
  *                     blue only fills segments NOT already colored by a
  *                     tajwid rule. The original text is never modified.
  *                     Default OFF.
+ * - tasbihCounter:    Master toggle for the tasbih (dhikr counter) buttons.
+ *                     When true (default), a small floating counter button is
+ *                     rendered under every reading block with
+ *                     `repeat > 1` (×3, ×7, ×33, ×100). Tap increments the
+ *                     count 1..N; hold ~3s resets to 0; hold ~5s hides that
+ *                     button (all buttons come back when the setting is
+ *                     toggled off & on, or on the next app launch).
+ *                     Mirrors the web's `tasbihCounter`.
  * - keepScreenOn:     When true, the device screen stays awake while the app
  *                     is in the foreground (FLAG_KEEP_SCREEN_ON). Default
  *                     OFF so users don't drain their battery accidentally.
@@ -88,6 +96,7 @@ data class DisplayToggles(
     val colorizeArabic: Boolean = false,
     val tajwid: Boolean = false,
     val waqafColor: Boolean = false,
+    val tasbihCounter: Boolean = true,
     val keepScreenOn: Boolean = false,
     val autoScrollEnabled: Boolean = false,
     val autoScrollMode: AutoScrollMode = AutoScrollMode.Continuous,

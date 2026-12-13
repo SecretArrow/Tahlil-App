@@ -221,6 +221,7 @@ function parseDisplayToggles(raw: string | null): DisplayToggles {
         p.autoScrollSectionPauseSec <= 30
           ? p.autoScrollSectionPauseSec
           : defaultDisplayToggles.autoScrollSectionPauseSec,
+      tasbihCounter: typeof p.tasbihCounter === "boolean" ? p.tasbihCounter : true,
     };
   } catch {
     return defaultDisplayToggles;

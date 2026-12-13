@@ -4,6 +4,7 @@ import * as React from "react";
 import { motion, useInView } from "framer-motion";
 import { type Section } from "@/data/tahlil-content";
 import { ArabicText } from "@/components/arabic-text";
+import { TasbihCounter } from "@/components/tahlil/tasbih-counter";
 import { useDisplaySettings } from "@/components/display-settings-provider";
 
 const typeConfig: Record<Section["type"], { label: string; color: string; ring: string }> = {
@@ -180,6 +181,15 @@ export function SectionCard({ section }: { section: Section }) {
                   <div className="flex items-start gap-2 rounded-lg bg-muted/60 px-3 py-2 text-xs text-muted-foreground">
                     <span className="mt-0.5 text-primary">◆</span>
                     <span>{block.note}</span>
+                  </div>
+                )}
+
+                {/* Tombol Tasbih — penghitung mengambang untuk bacaan
+                    berulang (×3, ×7, ×33, ×100). Ketuk = hitung,
+                    tahan 3 dtk = reset, tahan 5 dtk = sembunyikan. */}
+                {toggles.tasbihCounter && block.repeat != null && block.repeat > 1 && (
+                  <div className="flex justify-end">
+                    <TasbihCounter key={`${section.id}-${i}`} target={block.repeat} />
                   </div>
                 )}
               </motion.div>

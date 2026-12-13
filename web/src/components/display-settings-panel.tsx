@@ -13,6 +13,7 @@ import {
   Palette,
   WrapText,
   Highlighter,
+  Hash,
   ArrowDownToLine,
   FastForward,
   Pause,
@@ -179,6 +180,15 @@ export function DisplaySettingsPanel({ open, onClose }: Props) {
                 icon={BookOpen}
                 active={toggles.translation}
                 onToggle={() => setToggle("translation", !toggles.translation)}
+              />
+              <ToggleRow
+                label="Tombol Tasbih"
+                description="Tampilkan tombol penghitung mengambang di tiap bacaan berulang (×3, ×7, ×33, ×100). Ketuk untuk menghitung sampai target, tahan 3 detik untuk reset ke 0, tahan 5 detik untuk menyembunyikan tombol."
+                icon={Hash}
+                active={toggles.tasbihCounter}
+                activeLabel="Tampil"
+                inactiveLabel="Sembunyi"
+                onToggle={() => setToggle("tasbihCounter", !toggles.tasbihCounter)}
               />
               <ToggleRow
                 label="Koma pada Teks Arab"
