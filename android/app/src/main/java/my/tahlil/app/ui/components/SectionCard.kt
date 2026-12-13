@@ -281,8 +281,10 @@ private fun BlockItem(
                     target = tasbihTarget,
                     enabled = toggles.tasbihCounter,
                     alignment = when (toggles.tasbihPosition) {
+                        // CenterHorizontally, bukan Center — Center bertipe
+                        // Alignment (2D), sedangkan param bertipe Horizontal.
                         TasbihPosition.Left -> Alignment.Start
-                        TasbihPosition.Center -> Alignment.Center
+                        TasbihPosition.Center -> Alignment.CenterHorizontally
                         else -> Alignment.End
                     },
                 )
