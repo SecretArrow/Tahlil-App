@@ -1,4 +1,4 @@
-:HL["/Tahlil-App/_next/static/chunks/2w0e99dpth99b.css","style"]
+:HL["/Tahlil-App/_next/static/chunks/1vulc296rwwa5.css","style"]
 2:[["children",{"s":"__PAGE__","h":160}]]
 1:[["children",{"s":"/_not-found","h":96,"c":"$Q2"}]]
-0:{"b":"CuJuAOJhQ8_jlo_AxdaL7","t":{"t":{"s":"","h":80,"c":"$Q1"}}}
+0:{"b":"cgdiZWlpHaMv1GCeQMNSc","t":{"t":{"s":"","h":80,"c":"$Q1"}}}
